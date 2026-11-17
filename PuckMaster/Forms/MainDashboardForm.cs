@@ -141,21 +141,29 @@ namespace PuckMaster
 
             // ── Grafik 1: Pistlerin Doluluk Dağılımı (Pie) ──────
             chartRinkOccupancy = CreateChart("Pistlerin Doluluk Dağılımı (Antrenman Sayısı)");
-            chartRinkOccupancy.Dock = DockStyle.Left;
-            chartRinkOccupancy.Width = 480;
+            chartRinkOccupancy.Dock = DockStyle.Fill;
 
             // ── Grafik 2: Kategorilere Göre Sporcu Sayısı (Bar) ─
             chartPlayersByCategory = CreateChart("Yaş Kategorisine Göre Sporcu Sayısı");
             chartPlayersByCategory.Dock = DockStyle.Fill;
 
-            var pnlCharts = new Panel
+            var pnlCharts = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(0, 10, 0, 0)
+                Size = new Size(1000, 500),
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(0, 10, 0, 0),
+                BackColor = Color.Transparent
             };
-            pnlCharts.Controls.Add(chartPlayersByCategory);
-            pnlCharts.Controls.Add(chartRinkOccupancy);
+            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
+            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            pnlCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            pnlCharts.Controls.Add(chartRinkOccupancy, 0, 0);
+            pnlCharts.Controls.Add(chartPlayersByCategory, 1, 0);
             pnlContent.Controls.Add(pnlCharts);
+            pnlCharts.BringToFront();
 
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -260,14 +268,14 @@ namespace PuckMaster
         {
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
                     // ── İstatistik Kartlarını Güncelle ───────────
-                    int totalPlayers = db.Players.Count();
-                    int monthTrainings = db.TrainingSessions
+                    int totalPlayers = db.Player.Count();
+                    int monthTrainings = db.TrainingSession
                         .Count(ts => ts.SessionDate.Month == DateTime.Now.Month
                                   && ts.SessionDate.Year == DateTime.Now.Year);
-                    int activeRinks = db.IceRinks.Count();
+                    int activeRinks = db.IceRink.Count();
 
                     lblStats1.Text = $"Toplam Sporcu\n{totalPlayers}";
                     lblStats2.Text = $"Bu Ay Antrenman\n{monthTrainings}";
@@ -277,7 +285,7 @@ namespace PuckMaster
                     // GRAFİK 1: Pistlerin Doluluk Dağılımı
                     // LINQ GroupBy → Pist başına antrenman sayısı
                     // ─────────────────────────────────────────────
-                    var rinkOccupancy = db.TrainingSessions
+                    var rinkOccupancy = db.TrainingSession
                         .GroupBy(ts => ts.IceRink.FacilityName)
                         .Select(g => new
                         {
@@ -323,7 +331,7 @@ namespace PuckMaster
                     // GRAFİK 2: Yaş Kategorisine Göre Sporcu Sayısı
                     // LINQ GroupBy → Player → Team.AgeCategory
                     // ─────────────────────────────────────────────
-                    var playersByCategory = db.Players
+                    var playersByCategory = db.Player
                         .GroupBy(p => p.Team.AgeCategory)
                         .Select(g => new
                         {

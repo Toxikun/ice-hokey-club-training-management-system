@@ -338,10 +338,10 @@ namespace PuckMaster
         {
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
                     // ── Takımlar ─────────────────────────────────
-                    var teams = db.Teams
+                    var teams = db.Team
                         .OrderBy(t => t.TeamName)
                         .Select(t => new ComboItem
                         {
@@ -355,7 +355,7 @@ namespace PuckMaster
                     cmbTeam.ValueMember = "Id";
 
                     // ── Antrenörler (Coach → Person join) ────────
-                    var coaches = db.Coaches
+                    var coaches = db.Coach
                         .Include(c => c.Person)
                         .OrderBy(c => c.Person.FullName)
                         .Select(c => new ComboItem
@@ -370,7 +370,7 @@ namespace PuckMaster
                     cmbCoach.ValueMember = "Id";
 
                     // ── Buz Pistleri ─────────────────────────────
-                    var rinks = db.IceRinks
+                    var rinks = db.IceRink
                         .OrderBy(r => r.FacilityName)
                         .Select(r => new ComboItem
                         {
@@ -398,9 +398,9 @@ namespace PuckMaster
         {
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
-                    var query = db.TrainingSessions
+                    var query = db.TrainingSession
                         .Include(ts => ts.Team)
                         .Include(ts => ts.Coach)
                         .Include(ts => ts.Coach.Person)
@@ -464,9 +464,9 @@ namespace PuckMaster
 
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSessions.Find(_selectedSessionId);
+                    var session = db.TrainingSession.Find(_selectedSessionId);
                     if (session == null) return;
 
                     cmbTeam.SelectedValue  = session.TeamId;
@@ -531,7 +531,7 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         //  Proposal İş Kuralları Kontrolü (Çakışma + Sağlık İzni)
         // ═══════════════════════════════════════════════════════════
-        private bool CheckBusinessRules(PuckMasterDBEntities db, int? excludeSessionId)
+        private bool CheckBusinessRules(PuckMasterDBEntities1 db, int? excludeSessionId)
         {
             int rinkId = (int)cmbRink.SelectedValue;
             int teamId = (int)cmbTeam.SelectedValue;
@@ -541,7 +541,7 @@ namespace PuckMaster
             string focusArea = cmbFocusArea.SelectedItem.ToString();
 
             // 1) Unique Time/Space Constraint: Aynı pistte çakışan antrenman kontrolü
-            bool hasOverlap = db.TrainingSessions.Any(ts =>
+            bool hasOverlap = db.TrainingSession.Any(ts =>
                 ts.RinkId == rinkId &&
                 ts.SessionDate == sessionDate &&
                 (!excludeSessionId.HasValue || ts.Id != excludeSessionId.Value) &&
@@ -561,7 +561,7 @@ namespace PuckMaster
             // 2) Medical Clearance Constraint: Yüksek yoğunluklu antrenmanlarda sağlık izni uyarısı
             if (focusArea == "Power Play" || focusArea == "Scrimmage")
             {
-                var unclearedPlayers = db.Players
+                var unclearedPlayers = db.Player
                     .Include(p => p.Person)
                     .Where(p => p.TeamId == teamId && !p.MedicalClearance)
                     .Select(p => p.Person.FullName)
@@ -594,7 +594,7 @@ namespace PuckMaster
 
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
                     if (!CheckBusinessRules(db, null)) return;
 
@@ -611,7 +611,7 @@ namespace PuckMaster
                         LastModifiedDate = DateTime.Now
                     };
 
-                    db.TrainingSessions.Add(session);
+                    db.TrainingSession.Add(session);
                     db.SaveChanges();
 
                     MessageBox.Show("Antrenman başarıyla eklendi! ✅",
@@ -643,9 +643,9 @@ namespace PuckMaster
 
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSessions.Find(_selectedSessionId.Value);
+                    var session = db.TrainingSession.Find(_selectedSessionId.Value);
                     if (session == null)
                     {
                         MessageBox.Show("Kayıt bulunamadı!", "Hata",
@@ -704,9 +704,9 @@ namespace PuckMaster
 
             try
             {
-                using (var db = new PuckMasterDBEntities())
+                using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSessions.Find(_selectedSessionId.Value);
+                    var session = db.TrainingSession.Find(_selectedSessionId.Value);
                     if (session == null)
                     {
                         MessageBox.Show("Kayıt bulunamadı!", "Hata",
@@ -716,7 +716,7 @@ namespace PuckMaster
 
                     if (!CheckBusinessRules(db, _selectedSessionId.Value)) return;
 
-                    db.TrainingSessions.Remove(session);
+                    db.TrainingSession.Remove(session);
                     db.SaveChanges();
 
                     MessageBox.Show("Antrenman kaydı silindi. 🗑️",
