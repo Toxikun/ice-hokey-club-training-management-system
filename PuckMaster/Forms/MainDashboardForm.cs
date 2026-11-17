@@ -321,12 +321,10 @@ namespace PuckMaster
 
                     // ─────────────────────────────────────────────
                     // GRAFİK 2: Yaş Kategorisine Göre Sporcu Sayısı
-                    // LINQ GroupBy → Takım AgeCategory başına oyuncu
-                    // (Player → Person → yaşına göre takıma eşleme
-                    //  burada basitleştirilmiş: tüm takım kategorileri)
+                    // LINQ GroupBy → Player → Team.AgeCategory
                     // ─────────────────────────────────────────────
-                    var playersByCategory = db.Teams
-                        .GroupBy(t => t.AgeCategory)
+                    var playersByCategory = db.Players
+                        .GroupBy(p => p.Team.AgeCategory)
                         .Select(g => new
                         {
                             Category = g.Key,
@@ -335,13 +333,8 @@ namespace PuckMaster
                         .OrderBy(x => x.Category)
                         .ToList();
 
-                    // Ayrıca gerçek oyuncu sayısını da hesapla
-                    // Burada her yaş kategorisindeki takımlara bağlı
-                    // antrenman sayısını proxy olarak kullanabiliriz
-                    // veya direkt sporcu sayısını gösterebiliriz
-
                     chartPlayersByCategory.Series.Clear();
-                    var seriesPlayers = new Series("Takım Sayısı")
+                    var seriesPlayers = new Series("Sporcu Sayısı")
                     {
                         ChartType = SeriesChartType.Column,
                         IsValueShownAsLabel = true,

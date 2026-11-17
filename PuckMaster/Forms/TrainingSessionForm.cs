@@ -529,6 +529,63 @@ namespace PuckMaster
         }
 
         // ═══════════════════════════════════════════════════════════
+        //  Proposal İş Kuralları Kontrolü (Çakışma + Sağlık İzni)
+        // ═══════════════════════════════════════════════════════════
+        private bool CheckBusinessRules(PuckMasterDBEntities db, int? excludeSessionId)
+        {
+            int rinkId = (int)cmbRink.SelectedValue;
+            int teamId = (int)cmbTeam.SelectedValue;
+            DateTime sessionDate = dtpDate.Value.Date;
+            TimeSpan startTime = dtpStartTime.Value.TimeOfDay;
+            TimeSpan endTime = dtpEndTime.Value.TimeOfDay;
+            string focusArea = cmbFocusArea.SelectedItem.ToString();
+
+            // 1) Unique Time/Space Constraint: Aynı pistte çakışan antrenman kontrolü
+            bool hasOverlap = db.TrainingSessions.Any(ts =>
+                ts.RinkId == rinkId &&
+                ts.SessionDate == sessionDate &&
+                (!excludeSessionId.HasValue || ts.Id != excludeSessionId.Value) &&
+                startTime < ts.EndTime &&
+                endTime > ts.StartTime);
+
+            if (hasOverlap)
+            {
+                MessageBox.Show(
+                    "Seçilen buz pistinde bu tarih ve saat aralığında zaten başka bir antrenman planlanmış!",
+                    "Zaman / Mekan Çakışması",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return false;
+            }
+
+            // 2) Medical Clearance Constraint: Yüksek yoğunluklu antrenmanlarda sağlık izni uyarısı
+            if (focusArea == "Power Play" || focusArea == "Scrimmage")
+            {
+                var unclearedPlayers = db.Players
+                    .Include(p => p.Person)
+                    .Where(p => p.TeamId == teamId && !p.MedicalClearance)
+                    .Select(p => p.Person.FullName)
+                    .ToList();
+
+                if (unclearedPlayers.Any())
+                {
+                    var answer = MessageBox.Show(
+                        $"Uyarı: Bu takımda sağlık izni (Medical Clearance) olmayan sporcu(lar) var:\n" +
+                        $"• {string.Join("\n• ", unclearedPlayers)}\n\n" +
+                        "Yüksek yoğunluklu antrenmana yine de devam edilsin mi?",
+                        "Sağlık İzni Uyarısı",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning);
+
+                    if (answer != DialogResult.Yes)
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        // ═══════════════════════════════════════════════════════════
         //  CRUD → EKLE (INSERT)
         // ═══════════════════════════════════════════════════════════
         private void BtnAdd_Click(object sender, EventArgs e)
@@ -539,6 +596,8 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities())
                 {
+                    if (!CheckBusinessRules(db, null)) return;
+
                     var session = new TrainingSession
                     {
                         TeamId       = (int)cmbTeam.SelectedValue,
@@ -593,6 +652,8 @@ namespace PuckMaster
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
+
+                    if (!CheckBusinessRules(db, _selectedSessionId.Value)) return;
 
                     session.TeamId       = (int)cmbTeam.SelectedValue;
                     session.CoachId      = (int)cmbCoach.SelectedValue;
@@ -652,6 +713,8 @@ namespace PuckMaster
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
+
+                    if (!CheckBusinessRules(db, _selectedSessionId.Value)) return;
 
                     db.TrainingSessions.Remove(session);
                     db.SaveChanges();

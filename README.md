@@ -34,8 +34,9 @@ ice-hokey-club-training-management-system/
 
 ```mermaid
 erDiagram
-    Person ||--o| Player : "IS-A"
-    Person ||--o| Coach : "IS-A"
+    Person ||--o| Player : "Disjoint IS-A"
+    Person ||--o| Coach : "Disjoint IS-A"
+    Team ||--o{ Player : "1:N (Plays_For)"
     Team ||--o{ TrainingSession : "1:N"
     Coach ||--o{ TrainingSession : "1:N"
     IceRink ||--o{ TrainingSession : "1:N"
@@ -52,6 +53,8 @@ erDiagram
     Player {
         int Id PK
         int PersonId FK_UK
+        int TeamId FK
+        nvarchar LicenceNumber UK
         int JerseyNumber
         nvarchar Position
         nvarchar StickHand
