@@ -60,12 +60,12 @@ namespace PuckMaster
             this.SuspendLayout();
 
             this.Text = "PuckMaster - Ice Hockey Club Dashboard";
-            this.Size = new Size(1360, 860);
+            this.Size = new Size(1280, 760);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(18, 18, 30);
             this.ForeColor = Color.White;
             this.Font = new Font("Segoe UI", 10F);
-            this.MinimumSize = new Size(1120, 740);
+            this.MinimumSize = new Size(1024, 660);
 
             // MenuStrip
             menuStrip = new MenuStrip { BackColor = Color.FromArgb(30, 30, 50), ForeColor = Color.White };
@@ -90,7 +90,6 @@ namespace PuckMaster
 
             menuStrip.Items.AddRange(new ToolStripItem[] { fileMenu, modulesMenu, accountMenu, aboutMenu });
             this.MainMenuStrip = menuStrip;
-            this.Controls.Add(menuStrip);
 
             // Sidebar
             pnlSidebar = new Panel
@@ -98,7 +97,7 @@ namespace PuckMaster
                 Dock = DockStyle.Left,
                 Width = 230,
                 BackColor = Color.FromArgb(25, 25, 45),
-                Padding = new Padding(10, 42, 10, 12)
+                Padding = new Padding(10, 14, 10, 12)
             };
 
             lblTitle = new Label
@@ -159,57 +158,59 @@ namespace PuckMaster
                 btnPresetReports, btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions,
                 lblUserInfo, lblTitle, btnManageAccount, btnLogout
             });
-            this.Controls.Add(pnlSidebar);
 
             // Content Panel
             pnlContent = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(18, 18, 30),
-                Padding = new Padding(18, 34, 18, 16)
+                Padding = new Padding(16, 12, 16, 14)
             };
-            this.Controls.Add(pnlContent);
 
-            // Top Stat Cards
-            var pnlStatsRow = new FlowLayoutPanel
+            // Top Stat Cards (4 equal responsive columns)
+            var pnlStatsRow = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 86,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
+                Height = 76,
+                ColumnCount = 4,
+                RowCount = 1,
                 BackColor = Color.Transparent,
-                Padding = new Padding(0)
+                Margin = new Padding(0, 0, 0, 6)
             };
+            for (int c = 0; c < 4; c++)
+                pnlStatsRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            pnlStatsRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
-            lblStats1 = CreateStatCard("Total Players", "0", Color.FromArgb(0, 200, 255));
-            lblStats2 = CreateStatCard("Scheduled Sessions", "0", Color.FromArgb(0, 220, 120));
-            lblStats3 = CreateStatCard("Active Ice Rinks", "0", Color.FromArgb(255, 180, 0));
-            lblStats4 = CreateStatCard("Cleared Players", "0 / 0", Color.FromArgb(130, 230, 160));
+            lblStats1 = CreateStatCard("Total Players", "0", Color.FromArgb(0, 200, 255), true);
+            lblStats2 = CreateStatCard("Scheduled Sessions", "0", Color.FromArgb(0, 220, 120), true);
+            lblStats3 = CreateStatCard("Active Ice Rinks", "0", Color.FromArgb(255, 180, 0), true);
+            lblStats4 = CreateStatCard("Cleared Players", "0 / 0", Color.FromArgb(130, 230, 160), false);
 
-            pnlStatsRow.Controls.AddRange(new Control[] { lblStats1, lblStats2, lblStats3, lblStats4 });
-            pnlContent.Controls.Add(pnlStatsRow);
+            pnlStatsRow.Controls.Add(lblStats1, 0, 0);
+            pnlStatsRow.Controls.Add(lblStats2, 1, 0);
+            pnlStatsRow.Controls.Add(lblStats3, 2, 0);
+            pnlStatsRow.Controls.Add(lblStats4, 3, 0);
 
             // Refresh Button
             btnRefresh = new Button
             {
                 Text = "Refresh Data",
                 Dock = DockStyle.Top,
-                Height = 34,
+                Height = 32,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(0, 120, 200),
                 ForeColor = Color.White,
                 Cursor = Cursors.Hand,
-                Margin = new Padding(0, 4, 0, 8)
+                Margin = new Padding(0, 6, 0, 8)
             };
             btnRefresh.FlatAppearance.BorderSize = 0;
             btnRefresh.Click += (s, e) => LoadDashboardData();
-            pnlContent.Controls.Add(btnRefresh);
 
             // Main Dashboard Body: Top = 3 Charts (54%), Bottom = Quick Roster Search & Filter (46%)
             var tblMainArea = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Size = new Size(1050, 620),
+                Size = new Size(1000, 560),
                 ColumnCount = 1,
                 RowCount = 2,
                 BackColor = Color.Transparent,
@@ -232,7 +233,7 @@ namespace PuckMaster
             var pnlCharts = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Size = new Size(1050, 320),
+                Size = new Size(1000, 300),
                 ColumnCount = 3,
                 RowCount = 1,
                 BackColor = Color.Transparent,
@@ -247,7 +248,7 @@ namespace PuckMaster
             pnlCharts.Controls.Add(chartPlayersByCategory, 1, 0);
             pnlCharts.Controls.Add(chartMedicalStatus, 2, 0);
 
-            // Row 1: Quick Roster Search & Division Filter
+            // Row 1: Quick Roster Search & Division Filter (Responsive Flow Header)
             var pnlRoster = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -255,29 +256,32 @@ namespace PuckMaster
                 Padding = new Padding(12)
             };
 
-            var pnlRosterHeader = new Panel
+            var pnlRosterHeader = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 42,
-                BackColor = Color.Transparent
+                AutoSize = true,
+                WrapContents = true,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = Color.Transparent,
+                Padding = new Padding(0, 0, 0, 8)
             };
 
             pnlRosterHeader.Controls.Add(new Label
             {
                 Text = "Quick Roster Search:",
-                Location = new Point(2, 9),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 200, 255)
+                ForeColor = Color.FromArgb(0, 200, 255),
+                Margin = new Padding(0, 6, 8, 4)
             });
 
             txtRosterSearch = new TextBox
             {
-                Location = new Point(155, 7),
-                Width = 210,
+                Width = 200,
                 BackColor = Color.FromArgb(40, 40, 65),
                 ForeColor = Color.White,
-                BorderStyle = BorderStyle.FixedSingle
+                BorderStyle = BorderStyle.FixedSingle,
+                Margin = new Padding(0, 3, 16, 4)
             };
             txtRosterSearch.TextChanged += (s, e) =>
             {
@@ -288,19 +292,19 @@ namespace PuckMaster
             pnlRosterHeader.Controls.Add(new Label
             {
                 Text = "Age Group:",
-                Location = new Point(382, 9),
                 AutoSize = true,
-                ForeColor = Color.FromArgb(190, 195, 220)
+                ForeColor = Color.FromArgb(190, 195, 220),
+                Margin = new Padding(0, 6, 6, 4)
             });
 
             cmbAgeGroupFilter = new ComboBox
             {
-                Location = new Point(462, 7),
-                Width = 115,
+                Width = 105,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 BackColor = Color.FromArgb(40, 40, 65),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 3, 16, 4)
             };
             cmbAgeGroupFilter.Items.AddRange(new object[] { "All", "U14", "U16", "U18", "Senior" });
             cmbAgeGroupFilter.SelectedIndex = 0;
@@ -313,19 +317,19 @@ namespace PuckMaster
             pnlRosterHeader.Controls.Add(new Label
             {
                 Text = "Division:",
-                Location = new Point(594, 9),
                 AutoSize = true,
-                ForeColor = Color.FromArgb(190, 195, 220)
+                ForeColor = Color.FromArgb(190, 195, 220),
+                Margin = new Padding(0, 6, 6, 4)
             });
 
             cmbDivisionFilter = new ComboBox
             {
-                Location = new Point(660, 7),
-                Width = 145,
+                Width = 135,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 BackColor = Color.FromArgb(40, 40, 65),
                 ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
+                FlatStyle = FlatStyle.Flat,
+                Margin = new Padding(0, 3, 16, 4)
             };
             cmbDivisionFilter.Items.Add("All");
             cmbDivisionFilter.SelectedIndex = 0;
@@ -338,10 +342,10 @@ namespace PuckMaster
             lblRosterCount = new Label
             {
                 Text = "0 players",
-                Location = new Point(822, 9),
                 AutoSize = true,
                 ForeColor = Color.FromArgb(0, 220, 150),
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                Margin = new Padding(0, 6, 0, 4)
             };
             pnlRosterHeader.Controls.Add(lblRosterCount);
 
@@ -378,12 +382,19 @@ namespace PuckMaster
 
             pnlRoster.Controls.Add(dgvRoster);
             pnlRoster.Controls.Add(pnlRosterHeader);
-            dgvRoster.BringToFront();
 
             tblMainArea.Controls.Add(pnlCharts, 0, 0);
             tblMainArea.Controls.Add(pnlRoster, 0, 1);
+
+            // Reverse dock order inside pnlContent: Fill -> Top (btnRefresh) -> Top (pnlStatsRow)
             pnlContent.Controls.Add(tblMainArea);
-            tblMainArea.BringToFront();
+            pnlContent.Controls.Add(btnRefresh);
+            pnlContent.Controls.Add(pnlStatsRow);
+
+            // Reverse dock order on Form: Fill (pnlContent) -> Left (pnlSidebar) -> Top (menuStrip)
+            this.Controls.Add(pnlContent);
+            this.Controls.Add(pnlSidebar);
+            this.Controls.Add(menuStrip);
 
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -411,18 +422,18 @@ namespace PuckMaster
             return btn;
         }
 
-        private Label CreateStatCard(string title, string value, Color accentColor)
+        private Label CreateStatCard(string title, string value, Color accentColor, bool addRightMargin)
         {
             var lbl = new Label
             {
                 Text = $"{title}\n{value}",
-                Size = new Size(205, 68),
+                Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(30, 30, 55),
                 ForeColor = accentColor,
-                Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Margin = new Padding(0, 0, 14, 0),
-                Padding = new Padding(5)
+                Margin = addRightMargin ? new Padding(0, 0, 10, 0) : new Padding(0),
+                Padding = new Padding(4)
             };
             lbl.Paint += (s, e) =>
             {
@@ -557,6 +568,7 @@ namespace PuckMaster
                     foreach (var item in playersByCategory)
                         seriesPlayers.Points.AddXY(item.Category, item.Count);
 
+                    chartPlayersByCategory.ChartAreas[0].AxisY.Interval = 1;
                     chartPlayersByCategory.Series.Add(seriesPlayers);
 
                     // Chart 3: Medical Clearance Status (Doughnut)
