@@ -5,6 +5,17 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
       <Schema Namespace="PuckMasterDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="App_User">
+          <Key>
+            <PropertyRef Name="User_ID" />
+          </Key>
+          <Property Name="User_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Username" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Password_Hash" Type="varchar" MaxLength="255" Nullable="false" />
+          <Property Name="Role" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="Person_ID" Type="int" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="Coach">
           <Key>
             <PropertyRef Name="Person_ID" />
@@ -122,6 +133,18 @@
           <Property Name="Coach_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="Coaching_Level" Type="nvarchar" MaxLength="50" Nullable="false" />
         </EntityType>
+        <Association Name="FK_AppUser_Person">
+          <End Role="Person" Type="Self.Person" Multiplicity="0..1" />
+          <End Role="App_User" Type="Self.App_User" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Person">
+              <PropertyRef Name="Person_ID" />
+            </Principal>
+            <Dependent Role="App_User">
+              <PropertyRef Name="Person_ID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Coach_Person">
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -217,6 +240,7 @@
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="PuckMasterDBModelStoreContainer">
+          <EntitySet Name="App_User" EntityType="Self.App_User" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Coach" EntityType="Self.Coach" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Equipment" EntityType="Self.Equipment" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Ice_Rink" EntityType="Self.Ice_Rink" Schema="dbo" store:Type="Tables" />
@@ -254,6 +278,10 @@
     [vw_TrainingScheduleDetails].[Coaching_Level] AS [Coaching_Level]
     FROM [dbo].[vw_TrainingScheduleDetails] AS [vw_TrainingScheduleDetails]</DefiningQuery>
           </EntitySet>
+          <AssociationSet Name="FK_AppUser_Person" Association="Self.FK_AppUser_Person">
+            <End Role="Person" EntitySet="Person" />
+            <End Role="App_User" EntitySet="App_User" />
+          </AssociationSet>
           <AssociationSet Name="FK_Coach_Person" Association="Self.FK_Coach_Person">
             <End Role="Person" EntitySet="Person" />
             <End Role="Coach" EntitySet="Coach" />
@@ -288,6 +316,18 @@
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="PuckMasterDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="App_User">
+          <Key>
+            <PropertyRef Name="User_ID" />
+          </Key>
+          <Property Name="User_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Username" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Password_Hash" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Role" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Person_ID" Type="Int32" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="Person" Relationship="Self.FK_AppUser_Person" FromRole="App_User" ToRole="Person" />
+        </EntityType>
         <EntityType Name="Coach">
           <Key>
             <PropertyRef Name="Person_ID" />
@@ -334,6 +374,7 @@
           <Property Name="Contact_Details" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Date_of_Birth" Type="DateTime" Nullable="false" Precision="0" />
           <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="App_User" Relationship="Self.FK_AppUser_Person" FromRole="Person" ToRole="App_User" />
           <NavigationProperty Name="Coach" Relationship="Self.FK_Coach_Person" FromRole="Person" ToRole="Coach" />
           <NavigationProperty Name="Player" Relationship="Self.FK_Player_Person" FromRole="Person" ToRole="Player" />
         </EntityType>
@@ -418,6 +459,18 @@
           <Property Name="Coach_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Coaching_Level" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
         </EntityType>
+        <Association Name="FK_AppUser_Person">
+          <End Role="Person" Type="Self.Person" Multiplicity="0..1" />
+          <End Role="App_User" Type="Self.App_User" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Person">
+              <PropertyRef Name="Person_ID" />
+            </Principal>
+            <Dependent Role="App_User">
+              <PropertyRef Name="Person_ID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Coach_Person">
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
@@ -513,6 +566,7 @@
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="PuckMasterDBEntities1" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="App_User" EntityType="Self.App_User" />
           <EntitySet Name="Coach" EntityType="Self.Coach" />
           <EntitySet Name="Equipment" EntityType="Self.Equipment" />
           <EntitySet Name="Ice_Rink" EntityType="Self.Ice_Rink" />
@@ -522,6 +576,10 @@
           <EntitySet Name="Training_Session" EntityType="Self.Training_Session" />
           <EntitySet Name="vw_ActivePlayerRoster" EntityType="Self.vw_ActivePlayerRoster" />
           <EntitySet Name="vw_TrainingScheduleDetails" EntityType="Self.vw_TrainingScheduleDetails" />
+          <AssociationSet Name="FK_AppUser_Person" Association="Self.FK_AppUser_Person">
+            <End Role="Person" EntitySet="Person" />
+            <End Role="App_User" EntitySet="App_User" />
+          </AssociationSet>
           <AssociationSet Name="FK_Coach_Person" Association="Self.FK_Coach_Person">
             <End Role="Person" EntitySet="Person" />
             <End Role="Coach" EntitySet="Coach" />
@@ -557,6 +615,18 @@
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
         <EntityContainerMapping StorageEntityContainer="PuckMasterDBModelStoreContainer" CdmEntityContainer="PuckMasterDBEntities1">
+          <EntitySetMapping Name="App_User">
+            <EntityTypeMapping TypeName="PuckMasterDBModel.App_User">
+              <MappingFragment StoreEntitySet="App_User">
+                <ScalarProperty Name="User_ID" ColumnName="User_ID" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="Password_Hash" ColumnName="Password_Hash" />
+                <ScalarProperty Name="Role" ColumnName="Role" />
+                <ScalarProperty Name="Person_ID" ColumnName="Person_ID" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="Coach">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Coach">
               <MappingFragment StoreEntitySet="Coach">

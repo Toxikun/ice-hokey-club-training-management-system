@@ -105,6 +105,18 @@ CREATE TABLE Equipment (
 );
 GO
 
+-- 8. App_User (Authentication & Role-Based Access)
+CREATE TABLE App_User (
+    User_ID       INT IDENTITY(1,1) PRIMARY KEY,
+    Username      VARCHAR(50)       NOT NULL UNIQUE,
+    Password_Hash VARCHAR(255)      NOT NULL,
+    Role          VARCHAR(20)       NOT NULL CHECK (Role IN ('Admin', 'Coach')),
+    Person_ID     INT               NULL,
+    Last_Modified DATETIME          NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_AppUser_Person FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE SET NULL
+);
+GO
+
 -- ============================================================
 -- 3) Non-Clustered Indices
 -- ============================================================
@@ -217,6 +229,28 @@ BEGIN
 
     INSERT INTO Player (Person_ID, Jersey_Number, Position, Stick_Hand, Licence_Number, Medical_Clearance, Team_ID, Last_Modified)
     SELECT Person_ID, Jersey_Number, Position, Stick_Hand, Licence_Number, Medical_Clearance, Team_ID, GETDATE()
+    FROM inserted;
+END;
+GO
+
+-- Trigger 4: Enforce Disjoint IS-A Specialization (A Player cannot also be inserted as a Coach)
+CREATE TRIGGER trg_Enforce_Disjoint_Coach
+ON Coach
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (
+        SELECT 1 FROM inserted i
+        INNER JOIN Player p ON i.Person_ID = p.Person_ID
+    )
+    BEGIN
+        RAISERROR ('Disjoint Constraint Violation: A Person registered as a Player cannot be added as a Coach.', 16, 1);
+        RETURN;
+    END
+
+    INSERT INTO Coach (Person_ID, Coaching_Level, Specialisation, Contract_Start_Date, Last_Modified)
+    SELECT Person_ID, Coaching_Level, Specialisation, Contract_Start_Date, GETDATE()
     FROM inserted;
 END;
 GO

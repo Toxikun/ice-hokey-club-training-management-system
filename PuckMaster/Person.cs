@@ -14,6 +14,12 @@ namespace PuckMaster
     
     public partial class Person
     {
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
+        public Person()
+        {
+            this.App_User = new HashSet<App_User>();
+        }
+
         public int Person_ID { get; set; }
         public string National_ID { get; set; }
         public string Full_Name { get; set; }
@@ -21,6 +27,8 @@ namespace PuckMaster
         public System.DateTime Date_of_Birth { get; set; }
         public System.DateTime Last_Modified { get; set; }
     
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<App_User> App_User { get; set; }
         public virtual Coach Coach { get; set; }
         public virtual Player Player { get; set; }
     }

@@ -1,27 +1,34 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+using PuckMaster.Security;
 
 namespace PuckMaster
 {
     public partial class MainDashboardForm : Form
     {
-        public MainDashboardForm()
+        private readonly bool _openedFromAdmin;
+
+        public MainDashboardForm() : this(false)
         {
+        }
+
+        public MainDashboardForm(bool openedFromAdmin)
+        {
+            _openedFromAdmin = openedFromAdmin;
             InitializeComponent();
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Designer kodunu elle yazıyoruz (InitializeComponent)
-        // ═══════════════════════════════════════════════════════════
         private System.ComponentModel.IContainer components = null;
         private MenuStrip menuStrip;
         private Panel pnlSidebar;
         private Panel pnlContent;
         private Label lblTitle;
+        private Label lblUserInfo;
         private Chart chartRinkOccupancy;
         private Chart chartPlayersByCategory;
         private Button btnTrainingSessions;
@@ -30,6 +37,8 @@ namespace PuckMaster
         private Button btnTeams;
         private Button btnRinks;
         private Button btnEquipment;
+        private Button btnManageAccount;
+        private Button btnLogout;
         private Button btnRefresh;
         private Label lblStats1;
         private Label lblStats2;
@@ -39,8 +48,8 @@ namespace PuckMaster
         {
             this.SuspendLayout();
 
-            // ── Form Ayarları ────────────────────────────────────
-            this.Text = "PuckMaster - Buz Hokeyi Kulübü Yönetim Sistemi";
+            // Form Settings
+            this.Text = "PuckMaster - Ice Hockey Club Dashboard";
             this.Size = new Size(1280, 800);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(18, 18, 30);
@@ -48,64 +57,102 @@ namespace PuckMaster
             this.Font = new Font("Segoe UI", 10F);
             this.MinimumSize = new Size(1100, 700);
 
-            // ── MenuStrip ────────────────────────────────────────
+            // MenuStrip
             menuStrip = new MenuStrip { BackColor = Color.FromArgb(30, 30, 50), ForeColor = Color.White };
-            var dosyaMenu = new ToolStripMenuItem("Dosya");
-            dosyaMenu.DropDownItems.Add("Çıkış", null, (s, e) => Application.Exit());
-            var modulMenu = new ToolStripMenuItem("Modüller");
-            modulMenu.DropDownItems.Add("Antrenman Planı", null, (s, e) => OpenModule<TrainingSessionForm>());
-            var hakkindaMenu = new ToolStripMenuItem("Hakkında");
-            hakkindaMenu.DropDownItems.Add("PuckMaster v1.0 – CMPE232 Proje", null, null);
-            menuStrip.Items.AddRange(new ToolStripItem[] { dosyaMenu, modulMenu, hakkindaMenu });
+            var fileMenu = new ToolStripMenuItem("File");
+            fileMenu.DropDownItems.Add("Exit", null, (s, e) => Application.Exit());
+
+            var modulesMenu = new ToolStripMenuItem("Modules");
+            modulesMenu.DropDownItems.Add("Training Sessions", null, (s, e) => OpenModule<TrainingSessionForm>());
+
+            var accountMenu = new ToolStripMenuItem("Account");
+            accountMenu.DropDownItems.Add("Manage Account", null, (s, e) => OpenManageAccount());
+            accountMenu.DropDownItems.Add("Logout", null, (s, e) => PerformLogout());
+
+            var aboutMenu = new ToolStripMenuItem("About");
+            aboutMenu.DropDownItems.Add("PuckMaster v1.0 - CMPE232 Term Project", null, null);
+
+            menuStrip.Items.AddRange(new ToolStripItem[] { fileMenu, modulesMenu, accountMenu, aboutMenu });
             this.MainMenuStrip = menuStrip;
             this.Controls.Add(menuStrip);
 
-            // ── Sidebar ──────────────────────────────────────────
+            // Sidebar
             pnlSidebar = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 220,
+                Width = 230,
                 BackColor = Color.FromArgb(25, 25, 45),
-                Padding = new Padding(10, 60, 10, 10)
+                Padding = new Padding(10, 42, 10, 12)
             };
 
             lblTitle = new Label
             {
-                Text = "🏒 PuckMaster",
+                Text = "PuckMaster",
                 Font = new Font("Segoe UI", 16F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 200, 255),
                 Dock = DockStyle.Top,
-                Height = 50,
+                Height = 44,
                 TextAlign = ContentAlignment.MiddleCenter
             };
-            pnlSidebar.Controls.Add(lblTitle);
 
-            // Sidebar butonları
-            btnEquipment        = CreateSidebarButton("🧤 Ekipman",           5);
-            btnRinks            = CreateSidebarButton("🏟️ Buz Pistleri",      4);
-            btnTeams            = CreateSidebarButton("👥 Takımlar",           3);
-            btnCoaches          = CreateSidebarButton("🎓 Antrenörler",       2);
-            btnPlayers          = CreateSidebarButton("⛸️ Sporcular",         1);
-            btnTrainingSessions = CreateSidebarButton("📋 Antrenmanlar",      0);
+            string userLabelText = SessionManager.IsLoggedIn
+                ? $"{SessionManager.CurrentFullName} ({SessionManager.CurrentRole})"
+                : "Guest Session";
+
+            lblUserInfo = new Label
+            {
+                Text = userLabelText,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 220, 150),
+                Dock = DockStyle.Top,
+                Height = 32,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            // Sidebar navigation buttons
+            btnEquipment        = CreateSidebarButton("Equipment Inventory", 5);
+            btnRinks            = CreateSidebarButton("Ice Rinks",           4);
+            btnTeams            = CreateSidebarButton("Teams",               3);
+            btnCoaches          = CreateSidebarButton("Coaches",             2);
+            btnPlayers          = CreateSidebarButton("Players",             1);
+            btnTrainingSessions = CreateSidebarButton("Training Sessions",   0);
 
             btnTrainingSessions.Click += (s, e) => OpenModule<TrainingSessionForm>();
+            btnPlayers.Click          += (s, e) => ShowUpcomingModule("Players Management");
+            btnCoaches.Click          += (s, e) => ShowUpcomingModule("Coaches Management");
+            btnTeams.Click            += (s, e) => ShowUpcomingModule("Teams Management");
+            btnRinks.Click            += (s, e) => ShowUpcomingModule("Ice Rinks Management");
+            btnEquipment.Click        += (s, e) => ShowUpcomingModule("Equipment Inventory");
+
+            // Bottom account actions
+            btnLogout = CreateSidebarButton("Logout", 7);
+            btnLogout.Dock = DockStyle.Bottom;
+            btnLogout.BackColor = Color.FromArgb(165, 45, 55);
+            btnLogout.FlatAppearance.MouseOverBackColor = Color.FromArgb(200, 55, 65);
+            btnLogout.Click += (s, e) => PerformLogout();
+
+            btnManageAccount = CreateSidebarButton("Manage Account", 6);
+            btnManageAccount.Dock = DockStyle.Bottom;
+            btnManageAccount.BackColor = Color.FromArgb(45, 55, 90);
+            btnManageAccount.Click += (s, e) => OpenManageAccount();
 
             pnlSidebar.Controls.AddRange(new Control[]
             {
-                btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions
+                btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions,
+                lblUserInfo, lblTitle, btnManageAccount, btnLogout
             });
             this.Controls.Add(pnlSidebar);
 
-            // ── Content Panel ────────────────────────────────────
+            // Content Panel
             pnlContent = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(18, 18, 30),
-                Padding = new Padding(20, 30, 20, 20)
+                Padding = new Padding(20, 34, 20, 20)
             };
             this.Controls.Add(pnlContent);
 
-            // ── Üst İstatistik Kartları ──────────────────────────
+            // Top Stat Cards
             var pnlStatsRow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -116,17 +163,17 @@ namespace PuckMaster
                 Padding = new Padding(0)
             };
 
-            lblStats1 = CreateStatCard("Toplam Sporcu", "0", Color.FromArgb(0, 200, 255));
-            lblStats2 = CreateStatCard("Bu Ay Antrenman", "0", Color.FromArgb(0, 220, 120));
-            lblStats3 = CreateStatCard("Aktif Pist", "0", Color.FromArgb(255, 180, 0));
+            lblStats1 = CreateStatCard("Total Players", "0", Color.FromArgb(0, 200, 255));
+            lblStats2 = CreateStatCard("Monthly Sessions", "0", Color.FromArgb(0, 220, 120));
+            lblStats3 = CreateStatCard("Active Ice Rinks", "0", Color.FromArgb(255, 180, 0));
 
             pnlStatsRow.Controls.AddRange(new Control[] { lblStats1, lblStats2, lblStats3 });
             pnlContent.Controls.Add(pnlStatsRow);
 
-            // ── Refresh Butonu ───────────────────────────────────
+            // Refresh Button
             btnRefresh = new Button
             {
-                Text = "🔄 Verileri Yenile",
+                Text = "Refresh Data",
                 Dock = DockStyle.Top,
                 Height = 36,
                 FlatStyle = FlatStyle.Flat,
@@ -139,12 +186,12 @@ namespace PuckMaster
             btnRefresh.Click += (s, e) => LoadDashboardData();
             pnlContent.Controls.Add(btnRefresh);
 
-            // ── Grafik 1: Pistlerin Doluluk Dağılımı (Pie) ──────
-            chartRinkOccupancy = CreateChart("Pistlerin Doluluk Dağılımı (Antrenman Sayısı)");
+            // Chart 1: Rink Occupancy Distribution (Pie)
+            chartRinkOccupancy = CreateChart("Rink Occupancy Distribution (Sessions)");
             chartRinkOccupancy.Dock = DockStyle.Fill;
 
-            // ── Grafik 2: Kategorilere Göre Sporcu Sayısı (Bar) ─
-            chartPlayersByCategory = CreateChart("Yaş Kategorisine Göre Sporcu Sayısı");
+            // Chart 2: Players by Age Group (Bar)
+            chartPlayersByCategory = CreateChart("Players by Age Group");
             chartPlayersByCategory.Dock = DockStyle.Fill;
 
             var pnlCharts = new TableLayoutPanel
@@ -169,16 +216,13 @@ namespace PuckMaster
             this.PerformLayout();
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Helper: Sidebar butonu oluştur
-        // ═══════════════════════════════════════════════════════════
         private Button CreateSidebarButton(string text, int order)
         {
             var btn = new Button
             {
                 Text = text,
                 Dock = DockStyle.Top,
-                Height = 44,
+                Height = 42,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(35, 35, 60),
                 ForeColor = Color.White,
@@ -194,9 +238,6 @@ namespace PuckMaster
             return btn;
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Helper: İstatistik kartı
-        // ═══════════════════════════════════════════════════════════
         private Label CreateStatCard(string title, string value, Color accentColor)
         {
             var lbl = new Label
@@ -218,9 +259,6 @@ namespace PuckMaster
             return lbl;
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Helper: Chart oluştur
-        // ═══════════════════════════════════════════════════════════
         private Chart CreateChart(string title)
         {
             var chart = new Chart
@@ -251,39 +289,29 @@ namespace PuckMaster
             return chart;
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Form Load → Verileri yükle
-        // ═══════════════════════════════════════════════════════════
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             LoadDashboardData();
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Dashboard verilerini Entity Framework + LINQ ile çek
-        // ═══════════════════════════════════════════════════════════
         private void LoadDashboardData()
         {
             try
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    // ── İstatistik Kartlarını Güncelle ───────────
                     int totalPlayers = db.Player.Count();
                     int monthTrainings = db.Training_Session
                         .Count(ts => ts.Training_Date.Month == DateTime.Now.Month
                                   && ts.Training_Date.Year == DateTime.Now.Year);
                     int activeRinks = db.Ice_Rink.Count();
 
-                    lblStats1.Text = $"Toplam Sporcu\n{totalPlayers}";
-                    lblStats2.Text = $"Bu Ay Antrenman\n{monthTrainings}";
-                    lblStats3.Text = $"Aktif Pist\n{activeRinks}";
+                    lblStats1.Text = $"Total Players\n{totalPlayers}";
+                    lblStats2.Text = $"Monthly Sessions\n{monthTrainings}";
+                    lblStats3.Text = $"Active Ice Rinks\n{activeRinks}";
 
-                    // ─────────────────────────────────────────────
-                    // GRAFİK 1: Pistlerin Doluluk Dağılımı
-                    // LINQ GroupBy → Pist başına antrenman sayısı
-                    // ─────────────────────────────────────────────
+                    // Chart 1: Rink Occupancy Distribution
                     var rinkOccupancy = db.Training_Session
                         .GroupBy(ts => ts.Ice_Rink.Arena_Name)
                         .Select(g => new
@@ -295,7 +323,7 @@ namespace PuckMaster
                         .ToList();
 
                     chartRinkOccupancy.Series.Clear();
-                    var seriesRink = new Series("Antrenman Sayısı")
+                    var seriesRink = new Series("Sessions")
                     {
                         ChartType = SeriesChartType.Pie,
                         IsValueShownAsLabel = true,
@@ -326,10 +354,7 @@ namespace PuckMaster
                     var legendRink = new Legend { ForeColor = Color.White, BackColor = Color.Transparent };
                     chartRinkOccupancy.Legends.Add(legendRink);
 
-                    // ─────────────────────────────────────────────
-                    // GRAFİK 2: Yaş Kategorisine Göre Sporcu Sayısı
-                    // LINQ GroupBy → Player → Team.Age_Group
-                    // ─────────────────────────────────────────────
+                    // Chart 2: Players by Age Group
                     var playersByCategory = db.Player
                         .GroupBy(p => p.Team.Age_Group)
                         .Select(g => new
@@ -341,7 +366,7 @@ namespace PuckMaster
                         .ToList();
 
                     chartPlayersByCategory.Series.Clear();
-                    var seriesPlayers = new Series("Sporcu Sayısı")
+                    var seriesPlayers = new Series("Players")
                     {
                         ChartType = SeriesChartType.Column,
                         IsValueShownAsLabel = true,
@@ -361,20 +386,54 @@ namespace PuckMaster
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Veritabanı bağlantı hatası:\n\n{ex.Message}\n\n" +
-                    "Lütfen connection string'inizi kontrol edin.",
-                    "Bağlantı Hatası",
+                    $"Database connection error:\n\n{ex.Message}\n\n" +
+                    "Please check your connection string in App.config.",
+                    "Connection Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
         }
 
-        // ═══════════════════════════════════════════════════════════
-        //  Modül formlarını açma yardımcısı (Singleton pattern)
-        // ═══════════════════════════════════════════════════════════
+        private void OpenManageAccount()
+        {
+            using (var form = new ManageAccountForm())
+            {
+                form.ShowDialog(this);
+            }
+            if (SessionManager.IsLoggedIn)
+                lblUserInfo.Text = $"{SessionManager.CurrentFullName} ({SessionManager.CurrentRole})";
+        }
+
+        private void PerformLogout()
+        {
+            SessionManager.Logout();
+
+            var toClose = new List<Form>();
+            foreach (Form f in Application.OpenForms)
+            {
+                if (f != this && !(f is LoginForm))
+                {
+                    if (_openedFromAdmin || !(f is AdminDashboardForm))
+                        toClose.Add(f);
+                }
+            }
+            foreach (Form f in toClose)
+                f.Close();
+
+            this.Close();
+        }
+
+        private void ShowUpcomingModule(string moduleName)
+        {
+            MessageBox.Show(
+                $"{moduleName} will be available in Phase 2.",
+                "Upcoming Module",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+
         private void OpenModule<T>() where T : Form, new()
         {
-            // Zaten açık mı kontrol et
             foreach (Form f in Application.OpenForms)
             {
                 if (f is T)
@@ -397,4 +456,3 @@ namespace PuckMaster
         }
     }
 }
-

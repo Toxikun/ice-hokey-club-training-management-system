@@ -25,6 +25,7 @@ namespace PuckMaster
             throw new UnintentionalCodeFirstException();
         }
     
+        public virtual DbSet<App_User> App_User { get; set; }
         public virtual DbSet<Coach> Coach { get; set; }
         public virtual DbSet<Equipment> Equipment { get; set; }
         public virtual DbSet<Ice_Rink> Ice_Rink { get; set; }

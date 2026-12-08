@@ -76,5 +76,12 @@ INSERT INTO Equipment (Serial_Number, Equipment_Type, Purchase_Date, Condition, 
 ('SKT-2024-010', 'Skates', '2023-11-01', 'Damaged', 6);
 GO
 
+-- 8. App_User (1 Admin linked to Staff Person 11; 2 Coaches linked to Coach Persons 7 and 8)
+INSERT INTO App_User (Username, Password_Hash, Role, Person_ID) VALUES
+('admin',  LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin123'), 2)), 'Admin', 11),
+('coach1', LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'coach123'), 2)), 'Coach', 7),
+('coach2', LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'coach123'), 2)), 'Coach', 8);
+GO
+
 PRINT '=== Sample seed data inserted successfully into PuckMasterDB. ===';
 GO
