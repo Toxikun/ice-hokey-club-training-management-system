@@ -14,13 +14,12 @@ namespace PuckMaster
     
     public partial class Equipment
     {
-        public int Id { get; set; }
-        public Nullable<int> PlayerId { get; set; }
-        public string SerialNumber { get; set; }
-        public string EquipmentType { get; set; }
-        public string ConditionStatus { get; set; }
-        public System.DateTime PurchaseDate { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public string Serial_Number { get; set; }
+        public string Equipment_Type { get; set; }
+        public System.DateTime Purchase_Date { get; set; }
+        public string Condition { get; set; }
+        public Nullable<int> Player_ID { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         public virtual Player Player { get; set; }
     }

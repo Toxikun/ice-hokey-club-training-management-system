@@ -7,18 +7,20 @@
       <Diagram DiagramId="f34398adbeb24407bf306b2adef63e5c" Name="Diagram1" ZoomLevel="72">
         <EntityTypeShape EntityType="PuckMasterDBModel.Coach" Width="1.5" PointX="3" PointY="5.125" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Equipment" Width="1.5" PointX="5.25" PointY="9.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="PuckMasterDBModel.IceRink" Width="1.5" PointX="3" PointY="9.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="PuckMasterDBModel.Ice_Rink" Width="1.5" PointX="3" PointY="9.125" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Person" Width="1.5" PointX="0.75" PointY="5.125" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Player" Width="1.5" PointX="3" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Team" Width="1.5" PointX="0.75" PointY="8.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="PuckMasterDBModel.TrainingSession" Width="1.5" PointX="5.25" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="PuckMasterDBModel.Training_Session" Width="1.5" PointX="5.25" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="PuckMasterDBModel.vw_ActivePlayerRoster" Width="1.875" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="PuckMasterDBModel.vw_TrainingScheduleDetails" Width="1.875" PointX="7.75" PointY="5.25" IsExpanded="true" />
         <AssociationConnector Association="PuckMasterDBModel.FK_Coach_Person" ManuallyRouted="false" />
-        <AssociationConnector Association="PuckMasterDBModel.FK_Training_Coach" ManuallyRouted="false" />
+        <AssociationConnector Association="PuckMasterDBModel.FK_Session_Coach" ManuallyRouted="false" />
         <AssociationConnector Association="PuckMasterDBModel.FK_Equipment_Player" ManuallyRouted="false" />
-        <AssociationConnector Association="PuckMasterDBModel.FK_Training_Rink" ManuallyRouted="false" />
+        <AssociationConnector Association="PuckMasterDBModel.FK_Session_Rink" ManuallyRouted="false" />
         <AssociationConnector Association="PuckMasterDBModel.FK_Player_Person" ManuallyRouted="false" />
         <AssociationConnector Association="PuckMasterDBModel.FK_Player_Team" ManuallyRouted="false" />
-        <AssociationConnector Association="PuckMasterDBModel.FK_Training_Team" ManuallyRouted="false" />
+        <AssociationConnector Association="PuckMasterDBModel.FK_Session_Team" ManuallyRouted="false" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

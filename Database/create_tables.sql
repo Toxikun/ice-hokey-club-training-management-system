@@ -1,9 +1,3 @@
--- ============================================================
--- PuckMaster - Professional Ice Hockey Club Management System
--- Physical Database DDL Script (MS SQL Server)
--- 100% Aligned with CMPE 232 Phase 2 Design Report (Group 8)
--- ============================================================
-
 -- 1) Recreate Database
 IF DB_ID('PuckMasterDB') IS NOT NULL
 BEGIN
@@ -19,7 +13,7 @@ USE PuckMasterDB;
 GO
 
 -- ============================================================
--- 2) Table Structures (7 Entities)
+-- 2) Table Structures
 -- ============================================================
 
 -- 1. Person (Superclass)
@@ -112,7 +106,7 @@ CREATE TABLE Equipment (
 GO
 
 -- ============================================================
--- 3) Non-Clustered Indices (4 Indices)
+-- 3) Non-Clustered Indices
 -- ============================================================
 
 -- Speed up team roster lookups
@@ -127,7 +121,7 @@ CREATE NONCLUSTERED INDEX IX_Session_Coach_Date ON Training_Session(Coach_ID, Tr
 GO
 
 -- ============================================================
--- 4) Views (2 Views)
+-- 4) Views
 -- ============================================================
 
 -- View 1: Active Player Roster with Dynamically Calculated Age
@@ -171,7 +165,7 @@ INNER JOIN Person p ON c.Person_ID = p.Person_ID;
 GO
 
 -- ============================================================
--- 5) Triggers (3 Triggers)
+-- 5) Triggers
 -- ============================================================
 
 -- Trigger 1: Automatically update Last_Modified timestamp on Player updates

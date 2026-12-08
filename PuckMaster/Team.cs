@@ -18,18 +18,18 @@ namespace PuckMaster
         public Team()
         {
             this.Player = new HashSet<Player>();
-            this.TrainingSession = new HashSet<TrainingSession>();
+            this.Training_Session = new HashSet<Training_Session>();
         }
     
-        public int Id { get; set; }
-        public string TeamName { get; set; }
-        public string AgeCategory { get; set; }
+        public int Team_ID { get; set; }
+        public string Team_Name { get; set; }
+        public string Age_Group { get; set; }
         public string Division { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Player> Player { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TrainingSession> TrainingSession { get; set; }
+        public virtual ICollection<Training_Session> Training_Session { get; set; }
     }
 }

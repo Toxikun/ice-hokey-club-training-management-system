@@ -20,15 +20,14 @@ namespace PuckMaster
             this.Equipment = new HashSet<Equipment>();
         }
     
-        public int Id { get; set; }
-        public int PersonId { get; set; }
-        public int TeamId { get; set; }
-        public string LicenceNumber { get; set; }
-        public int JerseyNumber { get; set; }
+        public int Person_ID { get; set; }
+        public int Jersey_Number { get; set; }
         public string Position { get; set; }
-        public string StickHand { get; set; }
-        public bool MedicalClearance { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public string Stick_Hand { get; set; }
+        public string Licence_Number { get; set; }
+        public bool Medical_Clearance { get; set; }
+        public int Team_ID { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Equipment> Equipment { get; set; }

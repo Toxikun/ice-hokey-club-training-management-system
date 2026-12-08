@@ -14,23 +14,14 @@ namespace PuckMaster
     
     public partial class Person
     {
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public Person()
-        {
-            this.Coach = new HashSet<Coach>();
-            this.Player = new HashSet<Player>();
-        }
+        public int Person_ID { get; set; }
+        public string National_ID { get; set; }
+        public string Full_Name { get; set; }
+        public string Contact_Details { get; set; }
+        public System.DateTime Date_of_Birth { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
-        public int Id { get; set; }
-        public string FullName { get; set; }
-        public string NationalId { get; set; }
-        public System.DateTime BirthDate { get; set; }
-        public string Phone { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
-    
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Coach> Coach { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Player> Player { get; set; }
+        public virtual Coach Coach { get; set; }
+        public virtual Player Player { get; set; }
     }
 }

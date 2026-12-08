@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build PuckMaster",
+      "type": "shell",
+      "windows": {
+        "options": {
+          "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+          }
+        }
+      },
+      "command": "$msbuild = Get-ChildItem 'C:\\Program Files\\Microsoft Visual Studio\\2022' -Recurse -Filter 'MSBuild.exe' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Current\\\\Bin\\\\MSBuild\\.exe$' } | Select-Object -First 1 -ExpandProperty FullName; if (-not $msbuild) { throw 'MSBuild.exe not found under Visual Studio 2022' }; & $msbuild '${workspaceFolder}\\PuckMaster.sln' /t:Build /p:Configuration=Debug /v:minimal",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Build & Run PuckMaster",
+      "type": "shell",
+      "dependsOn": "Build PuckMaster",
+      "windows": {
+        "options": {
+          "shell": {
+            "executable": "powershell.exe",
+            "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+          }
+        }
+      },
+      "command": "sqllocaldb start MSSQLLocalDB | Out-Null; Start-Process -FilePath '${workspaceFolder}\\PuckMaster\\bin\\Debug\\PuckMaster.exe'",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

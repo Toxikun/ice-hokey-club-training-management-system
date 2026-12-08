@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
   <!-- EF Runtime content -->
   <edmx:Runtime>
@@ -7,100 +7,132 @@
       <Schema Namespace="PuckMasterDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="Coach">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PersonId" Type="int" Nullable="false" />
-          <Property Name="CertificationLevel" Type="nvarchar" MaxLength="30" Nullable="false" />
-          <Property Name="Specialization" Type="nvarchar" MaxLength="60" Nullable="false" />
-          <Property Name="ContractStartDate" Type="date" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Person_ID" Type="int" Nullable="false" />
+          <Property Name="Coaching_Level" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Specialisation" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Contract_Start_Date" Type="date" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="Equipment">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Serial_Number" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PlayerId" Type="int" />
-          <Property Name="SerialNumber" Type="nvarchar" MaxLength="50" Nullable="false" />
-          <Property Name="EquipmentType" Type="nvarchar" MaxLength="40" Nullable="false" />
-          <Property Name="ConditionStatus" Type="nvarchar" MaxLength="20" Nullable="false" />
-          <Property Name="PurchaseDate" Type="date" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Serial_Number" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Equipment_Type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Purchase_Date" Type="date" Nullable="false" />
+          <Property Name="Condition" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Player_ID" Type="int" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
-        <EntityType Name="IceRink">
+        <EntityType Name="Ice_Rink">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Rink_ID" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="FacilityName" Type="nvarchar" MaxLength="100" Nullable="false" />
-          <Property Name="RinkCode" Type="nvarchar" MaxLength="10" Nullable="false" />
-          <Property Name="Dimensions" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="Rink_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Arena_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Size_of_Rink" Type="varchar" MaxLength="30" Nullable="false" />
           <Property Name="Capacity" Type="int" Nullable="false" />
-          <Property Name="HourlyCost" Type="decimal" Precision="10" Scale="2" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Cost_Per_Hour" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="Person">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="FullName" Type="nvarchar" MaxLength="120" Nullable="false" />
-          <Property Name="NationalId" Type="nvarchar" MaxLength="11" Nullable="false" />
-          <Property Name="BirthDate" Type="date" Nullable="false" />
-          <Property Name="Phone" Type="nvarchar" MaxLength="20" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Person_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="National_ID" Type="varchar" MaxLength="11" Nullable="false" />
+          <Property Name="Full_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Contact_Details" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="Date_of_Birth" Type="date" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="Player">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="PersonId" Type="int" Nullable="false" />
-          <Property Name="TeamId" Type="int" Nullable="false" />
-          <Property Name="LicenceNumber" Type="nvarchar" MaxLength="30" Nullable="false" />
-          <Property Name="JerseyNumber" Type="int" Nullable="false" />
-          <Property Name="Position" Type="nvarchar" MaxLength="30" Nullable="false" />
-          <Property Name="StickHand" Type="nvarchar" MaxLength="10" Nullable="false" />
-          <Property Name="MedicalClearance" Type="bit" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Person_ID" Type="int" Nullable="false" />
+          <Property Name="Jersey_Number" Type="int" Nullable="false" />
+          <Property Name="Position" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Stick_Hand" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="Licence_Number" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Medical_Clearance" Type="bit" Nullable="false" />
+          <Property Name="Team_ID" Type="int" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
         <EntityType Name="Team">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Team_ID" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="TeamName" Type="nvarchar" MaxLength="80" Nullable="false" />
-          <Property Name="AgeCategory" Type="nvarchar" MaxLength="20" Nullable="false" />
-          <Property Name="Division" Type="nvarchar" MaxLength="30" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Team_ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Team_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Age_Group" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="Division" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
         </EntityType>
-        <EntityType Name="TrainingSession">
+        <EntityType Name="Training_Session">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Rink_ID" />
+            <PropertyRef Name="Training_Date" />
+            <PropertyRef Name="Start_Time" />
           </Key>
-          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="TeamId" Type="int" Nullable="false" />
-          <Property Name="CoachId" Type="int" Nullable="false" />
-          <Property Name="RinkId" Type="int" Nullable="false" />
-          <Property Name="SessionTitle" Type="nvarchar" MaxLength="120" Nullable="false" />
-          <Property Name="SessionDate" Type="date" Nullable="false" />
-          <Property Name="StartTime" Type="time" Precision="7" Nullable="false" />
-          <Property Name="EndTime" Type="time" Precision="7" Nullable="false" />
-          <Property Name="FocusArea" Type="nvarchar" MaxLength="60" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="datetime" Nullable="false" />
+          <Property Name="Rink_ID" Type="int" Nullable="false" />
+          <Property Name="Training_Date" Type="date" Nullable="false" />
+          <Property Name="Start_Time" Type="time" Precision="7" Nullable="false" />
+          <Property Name="Training_Title" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="End_Time" Type="time" Precision="7" Nullable="false" />
+          <Property Name="Training_Type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Team_ID" Type="int" Nullable="false" />
+          <Property Name="Coach_ID" Type="int" Nullable="false" />
+          <Property Name="Last_Modified" Type="datetime" Nullable="false" />
+        </EntityType>
+        <!--Views-->
+        <EntityType Name="vw_ActivePlayerRoster">
+          <Key>
+            <PropertyRef Name="Person_ID" />
+          </Key>
+          <Property Name="Person_ID" Type="int" Nullable="false" />
+          <Property Name="National_ID" Type="varchar" MaxLength="11" Nullable="false" />
+          <Property Name="Full_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Age" Type="int" />
+          <Property Name="Jersey_Number" Type="int" Nullable="false" />
+          <Property Name="Position" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Stick_Hand" Type="varchar" MaxLength="10" Nullable="false" />
+          <Property Name="Licence_Number" Type="varchar" MaxLength="30" Nullable="false" />
+          <Property Name="Medical_Clearance" Type="bit" Nullable="false" />
+          <Property Name="Team_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Age_Group" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="Division" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="vw_TrainingScheduleDetails">
+          <Key>
+            <PropertyRef Name="Training_Date" />
+            <PropertyRef Name="Start_Time" />
+            <PropertyRef Name="Arena_Name" />
+          </Key>
+          <Property Name="Training_Date" Type="date" Nullable="false" />
+          <Property Name="Start_Time" Type="time" Precision="7" Nullable="false" />
+          <Property Name="End_Time" Type="time" Precision="7" Nullable="false" />
+          <Property Name="Training_Title" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Training_Type" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Arena_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Cost_Per_Hour" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="Team_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Coach_Name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Coaching_Level" Type="nvarchar" MaxLength="50" Nullable="false" />
         </EntityType>
         <Association Name="FK_Coach_Person">
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="Coach" Type="Self.Coach" Multiplicity="*" />
+          <End Role="Coach" Type="Self.Coach" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Coach">
-              <PropertyRef Name="PersonId" />
+              <PropertyRef Name="Person_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -109,10 +141,10 @@
           <End Role="Equipment" Type="Self.Equipment" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Player">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Equipment">
-              <PropertyRef Name="PlayerId" />
+              <PropertyRef Name="Player_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -120,13 +152,13 @@
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="Player" Type="Self.Player" Multiplicity="*" />
+          <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Player">
-              <PropertyRef Name="PersonId" />
+              <PropertyRef Name="Person_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -137,63 +169,91 @@
           <End Role="Player" Type="Self.Player" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Team_ID" />
             </Principal>
             <Dependent Role="Player">
-              <PropertyRef Name="TeamId" />
+              <PropertyRef Name="Team_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Coach">
-          <End Role="Coach" Type="Self.Coach" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+        <Association Name="FK_Session_Coach">
+          <End Role="Coach" Type="Self.Coach" Multiplicity="1" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Coach">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="CoachId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Coach_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Rink">
-          <End Role="IceRink" Type="Self.IceRink" Multiplicity="1">
+        <Association Name="FK_Session_Rink">
+          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="IceRink">
-              <PropertyRef Name="Id" />
+            <Principal Role="Ice_Rink">
+              <PropertyRef Name="Rink_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="RinkId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Rink_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Team">
+        <Association Name="FK_Session_Team">
           <End Role="Team" Type="Self.Team" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Team_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="TeamId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Team_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="PuckMasterDBModelStoreContainer">
           <EntitySet Name="Coach" EntityType="Self.Coach" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Equipment" EntityType="Self.Equipment" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="IceRink" EntityType="Self.IceRink" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Ice_Rink" EntityType="Self.Ice_Rink" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Person" EntityType="Self.Person" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Player" EntityType="Self.Player" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Team" EntityType="Self.Team" Schema="dbo" store:Type="Tables" />
-          <EntitySet Name="TrainingSession" EntityType="Self.TrainingSession" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Training_Session" EntityType="Self.Training_Session" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="vw_ActivePlayerRoster" EntityType="Self.vw_ActivePlayerRoster" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [vw_ActivePlayerRoster].[Person_ID] AS [Person_ID], 
+    [vw_ActivePlayerRoster].[National_ID] AS [National_ID], 
+    [vw_ActivePlayerRoster].[Full_Name] AS [Full_Name], 
+    [vw_ActivePlayerRoster].[Age] AS [Age], 
+    [vw_ActivePlayerRoster].[Jersey_Number] AS [Jersey_Number], 
+    [vw_ActivePlayerRoster].[Position] AS [Position], 
+    [vw_ActivePlayerRoster].[Stick_Hand] AS [Stick_Hand], 
+    [vw_ActivePlayerRoster].[Licence_Number] AS [Licence_Number], 
+    [vw_ActivePlayerRoster].[Medical_Clearance] AS [Medical_Clearance], 
+    [vw_ActivePlayerRoster].[Team_Name] AS [Team_Name], 
+    [vw_ActivePlayerRoster].[Age_Group] AS [Age_Group], 
+    [vw_ActivePlayerRoster].[Division] AS [Division]
+    FROM [dbo].[vw_ActivePlayerRoster] AS [vw_ActivePlayerRoster]</DefiningQuery>
+          </EntitySet>
+          <EntitySet Name="vw_TrainingScheduleDetails" EntityType="Self.vw_TrainingScheduleDetails" store:Type="Views" store:Schema="dbo">
+            <DefiningQuery>SELECT 
+    [vw_TrainingScheduleDetails].[Training_Date] AS [Training_Date], 
+    [vw_TrainingScheduleDetails].[Start_Time] AS [Start_Time], 
+    [vw_TrainingScheduleDetails].[End_Time] AS [End_Time], 
+    [vw_TrainingScheduleDetails].[Training_Title] AS [Training_Title], 
+    [vw_TrainingScheduleDetails].[Training_Type] AS [Training_Type], 
+    [vw_TrainingScheduleDetails].[Arena_Name] AS [Arena_Name], 
+    [vw_TrainingScheduleDetails].[Cost_Per_Hour] AS [Cost_Per_Hour], 
+    [vw_TrainingScheduleDetails].[Team_Name] AS [Team_Name], 
+    [vw_TrainingScheduleDetails].[Coach_Name] AS [Coach_Name], 
+    [vw_TrainingScheduleDetails].[Coaching_Level] AS [Coaching_Level]
+    FROM [dbo].[vw_TrainingScheduleDetails] AS [vw_TrainingScheduleDetails]</DefiningQuery>
+          </EntitySet>
           <AssociationSet Name="FK_Coach_Person" Association="Self.FK_Coach_Person">
             <End Role="Person" EntitySet="Person" />
             <End Role="Coach" EntitySet="Coach" />
@@ -210,17 +270,17 @@
             <End Role="Team" EntitySet="Team" />
             <End Role="Player" EntitySet="Player" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Coach" Association="Self.FK_Training_Coach">
+          <AssociationSet Name="FK_Session_Coach" Association="Self.FK_Session_Coach">
             <End Role="Coach" EntitySet="Coach" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Rink" Association="Self.FK_Training_Rink">
-            <End Role="IceRink" EntitySet="IceRink" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+          <AssociationSet Name="FK_Session_Rink" Association="Self.FK_Session_Rink">
+            <End Role="Ice_Rink" EntitySet="Ice_Rink" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Team" Association="Self.FK_Training_Team">
+          <AssociationSet Name="FK_Session_Team" Association="Self.FK_Session_Team">
             <End Role="Team" EntitySet="Team" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
         </EntityContainer>
       </Schema>
@@ -230,128 +290,157 @@
       <Schema Namespace="PuckMasterDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
         <EntityType Name="Coach">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PersonId" Type="Int32" Nullable="false" />
-          <Property Name="CertificationLevel" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="Specialization" Type="String" MaxLength="60" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="ContractStartDate" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Person_ID" Type="Int32" Nullable="false" />
+          <Property Name="Coaching_Level" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Specialisation" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Contract_Start_Date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Person" Relationship="Self.FK_Coach_Person" FromRole="Coach" ToRole="Person" />
-          <NavigationProperty Name="TrainingSession" Relationship="Self.FK_Training_Coach" FromRole="Coach" ToRole="TrainingSession" />
+          <NavigationProperty Name="Training_Session" Relationship="Self.FK_Session_Coach" FromRole="Coach" ToRole="Training_Session" />
         </EntityType>
         <EntityType Name="Equipment">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Serial_Number" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PlayerId" Type="Int32" />
-          <Property Name="SerialNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="EquipmentType" Type="String" MaxLength="40" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="ConditionStatus" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="PurchaseDate" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Serial_Number" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Equipment_Type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Purchase_Date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Condition" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Player_ID" Type="Int32" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Player" Relationship="Self.FK_Equipment_Player" FromRole="Equipment" ToRole="Player" />
         </EntityType>
-        <EntityType Name="IceRink">
+        <EntityType Name="Ice_Rink">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Rink_ID" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="FacilityName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="RinkCode" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="Dimensions" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Rink_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Arena_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Size_of_Rink" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="Capacity" Type="Int32" Nullable="false" />
-          <Property Name="HourlyCost" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
-          <NavigationProperty Name="TrainingSession" Relationship="Self.FK_Training_Rink" FromRole="IceRink" ToRole="TrainingSession" />
+          <Property Name="Cost_Per_Hour" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="Training_Session" Relationship="Self.FK_Session_Rink" FromRole="Ice_Rink" ToRole="Training_Session" />
         </EntityType>
         <EntityType Name="Person">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="FullName" Type="String" MaxLength="120" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="NationalId" Type="String" MaxLength="11" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="BirthDate" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Person_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="National_ID" Type="String" MaxLength="11" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Full_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Contact_Details" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Date_of_Birth" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Coach" Relationship="Self.FK_Coach_Person" FromRole="Person" ToRole="Coach" />
           <NavigationProperty Name="Player" Relationship="Self.FK_Player_Person" FromRole="Person" ToRole="Player" />
         </EntityType>
         <EntityType Name="Player">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Person_ID" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="PersonId" Type="Int32" Nullable="false" />
-          <Property Name="TeamId" Type="Int32" Nullable="false" />
-          <Property Name="LicenceNumber" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="JerseyNumber" Type="Int32" Nullable="false" />
-          <Property Name="Position" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="StickHand" Type="String" MaxLength="10" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="MedicalClearance" Type="Boolean" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Person_ID" Type="Int32" Nullable="false" />
+          <Property Name="Jersey_Number" Type="Int32" Nullable="false" />
+          <Property Name="Position" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Stick_Hand" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Licence_Number" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Medical_Clearance" Type="Boolean" Nullable="false" />
+          <Property Name="Team_ID" Type="Int32" Nullable="false" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Equipment" Relationship="Self.FK_Equipment_Player" FromRole="Player" ToRole="Equipment" />
           <NavigationProperty Name="Person" Relationship="Self.FK_Player_Person" FromRole="Player" ToRole="Person" />
           <NavigationProperty Name="Team" Relationship="Self.FK_Player_Team" FromRole="Player" ToRole="Team" />
         </EntityType>
         <EntityType Name="Team">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Team_ID" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="TeamName" Type="String" MaxLength="80" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="AgeCategory" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="Division" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Team_ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Team_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Age_Group" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Division" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
           <NavigationProperty Name="Player" Relationship="Self.FK_Player_Team" FromRole="Team" ToRole="Player" />
-          <NavigationProperty Name="TrainingSession" Relationship="Self.FK_Training_Team" FromRole="Team" ToRole="TrainingSession" />
+          <NavigationProperty Name="Training_Session" Relationship="Self.FK_Session_Team" FromRole="Team" ToRole="Training_Session" />
         </EntityType>
-        <EntityType Name="TrainingSession">
+        <EntityType Name="Training_Session">
           <Key>
-            <PropertyRef Name="Id" />
+            <PropertyRef Name="Rink_ID" />
+            <PropertyRef Name="Training_Date" />
+            <PropertyRef Name="Start_Time" />
           </Key>
-          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="TeamId" Type="Int32" Nullable="false" />
-          <Property Name="CoachId" Type="Int32" Nullable="false" />
-          <Property Name="RinkId" Type="Int32" Nullable="false" />
-          <Property Name="SessionTitle" Type="String" MaxLength="120" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="SessionDate" Type="DateTime" Nullable="false" Precision="0" />
-          <Property Name="StartTime" Type="Time" Nullable="false" Precision="7" />
-          <Property Name="EndTime" Type="Time" Nullable="false" Precision="7" />
-          <Property Name="FocusArea" Type="String" MaxLength="60" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="LastModifiedDate" Type="DateTime" Nullable="false" Precision="3" />
-          <NavigationProperty Name="Coach" Relationship="Self.FK_Training_Coach" FromRole="TrainingSession" ToRole="Coach" />
-          <NavigationProperty Name="IceRink" Relationship="Self.FK_Training_Rink" FromRole="TrainingSession" ToRole="IceRink" />
-          <NavigationProperty Name="Team" Relationship="Self.FK_Training_Team" FromRole="TrainingSession" ToRole="Team" />
+          <Property Name="Rink_ID" Type="Int32" Nullable="false" />
+          <Property Name="Training_Date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Start_Time" Type="Time" Nullable="false" Precision="7" />
+          <Property Name="Training_Title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="End_Time" Type="Time" Nullable="false" Precision="7" />
+          <Property Name="Training_Type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Team_ID" Type="Int32" Nullable="false" />
+          <Property Name="Coach_ID" Type="Int32" Nullable="false" />
+          <Property Name="Last_Modified" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="Coach" Relationship="Self.FK_Session_Coach" FromRole="Training_Session" ToRole="Coach" />
+          <NavigationProperty Name="Ice_Rink" Relationship="Self.FK_Session_Rink" FromRole="Training_Session" ToRole="Ice_Rink" />
+          <NavigationProperty Name="Team" Relationship="Self.FK_Session_Team" FromRole="Training_Session" ToRole="Team" />
+        </EntityType>
+        <EntityType Name="vw_ActivePlayerRoster">
+          <Key>
+            <PropertyRef Name="Person_ID" />
+          </Key>
+          <Property Name="Person_ID" Type="Int32" Nullable="false" />
+          <Property Name="National_ID" Type="String" MaxLength="11" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Full_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Age" Type="Int32" />
+          <Property Name="Jersey_Number" Type="Int32" Nullable="false" />
+          <Property Name="Position" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Stick_Hand" Type="String" MaxLength="10" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Licence_Number" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Medical_Clearance" Type="Boolean" Nullable="false" />
+          <Property Name="Team_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Age_Group" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Division" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+        </EntityType>
+        <EntityType Name="vw_TrainingScheduleDetails">
+          <Key>
+            <PropertyRef Name="Training_Date" />
+            <PropertyRef Name="Start_Time" />
+            <PropertyRef Name="Arena_Name" />
+          </Key>
+          <Property Name="Training_Date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Start_Time" Type="Time" Nullable="false" Precision="7" />
+          <Property Name="End_Time" Type="Time" Nullable="false" Precision="7" />
+          <Property Name="Training_Title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Training_Type" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Arena_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Cost_Per_Hour" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
+          <Property Name="Team_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Coach_Name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Coaching_Level" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
         </EntityType>
         <Association Name="FK_Coach_Person">
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="Coach" Type="Self.Coach" Multiplicity="*" />
+          <End Role="Coach" Type="Self.Coach" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Coach">
-              <PropertyRef Name="PersonId" />
+              <PropertyRef Name="Person_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Coach">
-          <End Role="Coach" Type="Self.Coach" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+        <Association Name="FK_Session_Coach">
+          <End Role="Coach" Type="Self.Coach" Multiplicity="1" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Coach">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="CoachId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Coach_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -360,24 +449,24 @@
           <End Role="Equipment" Type="Self.Equipment" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Player">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Equipment">
-              <PropertyRef Name="PlayerId" />
+              <PropertyRef Name="Player_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Rink">
-          <End Role="IceRink" Type="Self.IceRink" Multiplicity="1">
+        <Association Name="FK_Session_Rink">
+          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
-            <Principal Role="IceRink">
-              <PropertyRef Name="Id" />
+            <Principal Role="Ice_Rink">
+              <PropertyRef Name="Rink_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="RinkId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Rink_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -385,13 +474,13 @@
           <End Role="Person" Type="Self.Person" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="Player" Type="Self.Player" Multiplicity="*" />
+          <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Person_ID" />
             </Principal>
             <Dependent Role="Player">
-              <PropertyRef Name="PersonId" />
+              <PropertyRef Name="Person_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -402,50 +491,52 @@
           <End Role="Player" Type="Self.Player" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Team_ID" />
             </Principal>
             <Dependent Role="Player">
-              <PropertyRef Name="TeamId" />
+              <PropertyRef Name="Team_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK_Training_Team">
+        <Association Name="FK_Session_Team">
           <End Role="Team" Type="Self.Team" Multiplicity="1">
             <OnDelete Action="Cascade" />
           </End>
-          <End Role="TrainingSession" Type="Self.TrainingSession" Multiplicity="*" />
+          <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
-              <PropertyRef Name="Id" />
+              <PropertyRef Name="Team_ID" />
             </Principal>
-            <Dependent Role="TrainingSession">
-              <PropertyRef Name="TeamId" />
+            <Dependent Role="Training_Session">
+              <PropertyRef Name="Team_ID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="PuckMasterDBEntities1" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Coach" EntityType="Self.Coach" />
           <EntitySet Name="Equipment" EntityType="Self.Equipment" />
-          <EntitySet Name="IceRink" EntityType="Self.IceRink" />
+          <EntitySet Name="Ice_Rink" EntityType="Self.Ice_Rink" />
           <EntitySet Name="Person" EntityType="Self.Person" />
           <EntitySet Name="Player" EntityType="Self.Player" />
           <EntitySet Name="Team" EntityType="Self.Team" />
-          <EntitySet Name="TrainingSession" EntityType="Self.TrainingSession" />
+          <EntitySet Name="Training_Session" EntityType="Self.Training_Session" />
+          <EntitySet Name="vw_ActivePlayerRoster" EntityType="Self.vw_ActivePlayerRoster" />
+          <EntitySet Name="vw_TrainingScheduleDetails" EntityType="Self.vw_TrainingScheduleDetails" />
           <AssociationSet Name="FK_Coach_Person" Association="Self.FK_Coach_Person">
             <End Role="Person" EntitySet="Person" />
             <End Role="Coach" EntitySet="Coach" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Coach" Association="Self.FK_Training_Coach">
+          <AssociationSet Name="FK_Session_Coach" Association="Self.FK_Session_Coach">
             <End Role="Coach" EntitySet="Coach" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
           <AssociationSet Name="FK_Equipment_Player" Association="Self.FK_Equipment_Player">
             <End Role="Player" EntitySet="Player" />
             <End Role="Equipment" EntitySet="Equipment" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Rink" Association="Self.FK_Training_Rink">
-            <End Role="IceRink" EntitySet="IceRink" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+          <AssociationSet Name="FK_Session_Rink" Association="Self.FK_Session_Rink">
+            <End Role="Ice_Rink" EntitySet="Ice_Rink" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
           <AssociationSet Name="FK_Player_Person" Association="Self.FK_Player_Person">
             <End Role="Person" EntitySet="Person" />
@@ -455,9 +546,9 @@
             <End Role="Team" EntitySet="Team" />
             <End Role="Player" EntitySet="Player" />
           </AssociationSet>
-          <AssociationSet Name="FK_Training_Team" Association="Self.FK_Training_Team">
+          <AssociationSet Name="FK_Session_Team" Association="Self.FK_Session_Team">
             <End Role="Team" EntitySet="Team" />
-            <End Role="TrainingSession" EntitySet="TrainingSession" />
+            <End Role="Training_Session" EntitySet="Training_Session" />
           </AssociationSet>
         </EntityContainer>
       </Schema>
@@ -469,92 +560,121 @@
           <EntitySetMapping Name="Coach">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Coach">
               <MappingFragment StoreEntitySet="Coach">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="PersonId" ColumnName="PersonId" />
-                <ScalarProperty Name="CertificationLevel" ColumnName="CertificationLevel" />
-                <ScalarProperty Name="Specialization" ColumnName="Specialization" />
-                <ScalarProperty Name="ContractStartDate" ColumnName="ContractStartDate" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Person_ID" ColumnName="Person_ID" />
+                <ScalarProperty Name="Coaching_Level" ColumnName="Coaching_Level" />
+                <ScalarProperty Name="Specialisation" ColumnName="Specialisation" />
+                <ScalarProperty Name="Contract_Start_Date" ColumnName="Contract_Start_Date" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Equipment">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Equipment">
               <MappingFragment StoreEntitySet="Equipment">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="PlayerId" ColumnName="PlayerId" />
-                <ScalarProperty Name="SerialNumber" ColumnName="SerialNumber" />
-                <ScalarProperty Name="EquipmentType" ColumnName="EquipmentType" />
-                <ScalarProperty Name="ConditionStatus" ColumnName="ConditionStatus" />
-                <ScalarProperty Name="PurchaseDate" ColumnName="PurchaseDate" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Serial_Number" ColumnName="Serial_Number" />
+                <ScalarProperty Name="Equipment_Type" ColumnName="Equipment_Type" />
+                <ScalarProperty Name="Purchase_Date" ColumnName="Purchase_Date" />
+                <ScalarProperty Name="Condition" ColumnName="Condition" />
+                <ScalarProperty Name="Player_ID" ColumnName="Player_ID" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="IceRink">
-            <EntityTypeMapping TypeName="PuckMasterDBModel.IceRink">
-              <MappingFragment StoreEntitySet="IceRink">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="FacilityName" ColumnName="FacilityName" />
-                <ScalarProperty Name="RinkCode" ColumnName="RinkCode" />
-                <ScalarProperty Name="Dimensions" ColumnName="Dimensions" />
+          <EntitySetMapping Name="Ice_Rink">
+            <EntityTypeMapping TypeName="PuckMasterDBModel.Ice_Rink">
+              <MappingFragment StoreEntitySet="Ice_Rink">
+                <ScalarProperty Name="Rink_ID" ColumnName="Rink_ID" />
+                <ScalarProperty Name="Arena_Name" ColumnName="Arena_Name" />
+                <ScalarProperty Name="Size_of_Rink" ColumnName="Size_of_Rink" />
                 <ScalarProperty Name="Capacity" ColumnName="Capacity" />
-                <ScalarProperty Name="HourlyCost" ColumnName="HourlyCost" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Cost_Per_Hour" ColumnName="Cost_Per_Hour" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Person">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Person">
               <MappingFragment StoreEntitySet="Person">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="FullName" ColumnName="FullName" />
-                <ScalarProperty Name="NationalId" ColumnName="NationalId" />
-                <ScalarProperty Name="BirthDate" ColumnName="BirthDate" />
-                <ScalarProperty Name="Phone" ColumnName="Phone" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Person_ID" ColumnName="Person_ID" />
+                <ScalarProperty Name="National_ID" ColumnName="National_ID" />
+                <ScalarProperty Name="Full_Name" ColumnName="Full_Name" />
+                <ScalarProperty Name="Contact_Details" ColumnName="Contact_Details" />
+                <ScalarProperty Name="Date_of_Birth" ColumnName="Date_of_Birth" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Player">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Player">
               <MappingFragment StoreEntitySet="Player">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="PersonId" ColumnName="PersonId" />
-                <ScalarProperty Name="TeamId" ColumnName="TeamId" />
-                <ScalarProperty Name="LicenceNumber" ColumnName="LicenceNumber" />
-                <ScalarProperty Name="JerseyNumber" ColumnName="JerseyNumber" />
+                <ScalarProperty Name="Person_ID" ColumnName="Person_ID" />
+                <ScalarProperty Name="Jersey_Number" ColumnName="Jersey_Number" />
                 <ScalarProperty Name="Position" ColumnName="Position" />
-                <ScalarProperty Name="StickHand" ColumnName="StickHand" />
-                <ScalarProperty Name="MedicalClearance" ColumnName="MedicalClearance" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Stick_Hand" ColumnName="Stick_Hand" />
+                <ScalarProperty Name="Licence_Number" ColumnName="Licence_Number" />
+                <ScalarProperty Name="Medical_Clearance" ColumnName="Medical_Clearance" />
+                <ScalarProperty Name="Team_ID" ColumnName="Team_ID" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Team">
             <EntityTypeMapping TypeName="PuckMasterDBModel.Team">
               <MappingFragment StoreEntitySet="Team">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="TeamName" ColumnName="TeamName" />
-                <ScalarProperty Name="AgeCategory" ColumnName="AgeCategory" />
+                <ScalarProperty Name="Team_ID" ColumnName="Team_ID" />
+                <ScalarProperty Name="Team_Name" ColumnName="Team_Name" />
+                <ScalarProperty Name="Age_Group" ColumnName="Age_Group" />
                 <ScalarProperty Name="Division" ColumnName="Division" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="TrainingSession">
-            <EntityTypeMapping TypeName="PuckMasterDBModel.TrainingSession">
-              <MappingFragment StoreEntitySet="TrainingSession">
-                <ScalarProperty Name="Id" ColumnName="Id" />
-                <ScalarProperty Name="TeamId" ColumnName="TeamId" />
-                <ScalarProperty Name="CoachId" ColumnName="CoachId" />
-                <ScalarProperty Name="RinkId" ColumnName="RinkId" />
-                <ScalarProperty Name="SessionTitle" ColumnName="SessionTitle" />
-                <ScalarProperty Name="SessionDate" ColumnName="SessionDate" />
-                <ScalarProperty Name="StartTime" ColumnName="StartTime" />
-                <ScalarProperty Name="EndTime" ColumnName="EndTime" />
-                <ScalarProperty Name="FocusArea" ColumnName="FocusArea" />
-                <ScalarProperty Name="LastModifiedDate" ColumnName="LastModifiedDate" />
+          <EntitySetMapping Name="Training_Session">
+            <EntityTypeMapping TypeName="PuckMasterDBModel.Training_Session">
+              <MappingFragment StoreEntitySet="Training_Session">
+                <ScalarProperty Name="Rink_ID" ColumnName="Rink_ID" />
+                <ScalarProperty Name="Training_Date" ColumnName="Training_Date" />
+                <ScalarProperty Name="Start_Time" ColumnName="Start_Time" />
+                <ScalarProperty Name="Training_Title" ColumnName="Training_Title" />
+                <ScalarProperty Name="End_Time" ColumnName="End_Time" />
+                <ScalarProperty Name="Training_Type" ColumnName="Training_Type" />
+                <ScalarProperty Name="Team_ID" ColumnName="Team_ID" />
+                <ScalarProperty Name="Coach_ID" ColumnName="Coach_ID" />
+                <ScalarProperty Name="Last_Modified" ColumnName="Last_Modified" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="vw_ActivePlayerRoster">
+            <EntityTypeMapping TypeName="PuckMasterDBModel.vw_ActivePlayerRoster">
+              <MappingFragment StoreEntitySet="vw_ActivePlayerRoster">
+                <ScalarProperty Name="Person_ID" ColumnName="Person_ID" />
+                <ScalarProperty Name="National_ID" ColumnName="National_ID" />
+                <ScalarProperty Name="Full_Name" ColumnName="Full_Name" />
+                <ScalarProperty Name="Age" ColumnName="Age" />
+                <ScalarProperty Name="Jersey_Number" ColumnName="Jersey_Number" />
+                <ScalarProperty Name="Position" ColumnName="Position" />
+                <ScalarProperty Name="Stick_Hand" ColumnName="Stick_Hand" />
+                <ScalarProperty Name="Licence_Number" ColumnName="Licence_Number" />
+                <ScalarProperty Name="Medical_Clearance" ColumnName="Medical_Clearance" />
+                <ScalarProperty Name="Team_Name" ColumnName="Team_Name" />
+                <ScalarProperty Name="Age_Group" ColumnName="Age_Group" />
+                <ScalarProperty Name="Division" ColumnName="Division" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="vw_TrainingScheduleDetails">
+            <EntityTypeMapping TypeName="PuckMasterDBModel.vw_TrainingScheduleDetails">
+              <MappingFragment StoreEntitySet="vw_TrainingScheduleDetails">
+                <ScalarProperty Name="Training_Date" ColumnName="Training_Date" />
+                <ScalarProperty Name="Start_Time" ColumnName="Start_Time" />
+                <ScalarProperty Name="End_Time" ColumnName="End_Time" />
+                <ScalarProperty Name="Training_Title" ColumnName="Training_Title" />
+                <ScalarProperty Name="Training_Type" ColumnName="Training_Type" />
+                <ScalarProperty Name="Arena_Name" ColumnName="Arena_Name" />
+                <ScalarProperty Name="Cost_Per_Hour" ColumnName="Cost_Per_Hour" />
+                <ScalarProperty Name="Team_Name" ColumnName="Team_Name" />
+                <ScalarProperty Name="Coach_Name" ColumnName="Coach_Name" />
+                <ScalarProperty Name="Coaching_Level" ColumnName="Coaching_Level" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

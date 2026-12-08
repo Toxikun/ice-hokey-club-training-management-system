@@ -17,18 +17,17 @@ namespace PuckMaster
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public Coach()
         {
-            this.TrainingSession = new HashSet<TrainingSession>();
+            this.Training_Session = new HashSet<Training_Session>();
         }
     
-        public int Id { get; set; }
-        public int PersonId { get; set; }
-        public string CertificationLevel { get; set; }
-        public string Specialization { get; set; }
-        public System.DateTime ContractStartDate { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public int Person_ID { get; set; }
+        public string Coaching_Level { get; set; }
+        public string Specialisation { get; set; }
+        public System.DateTime Contract_Start_Date { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         public virtual Person Person { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TrainingSession> TrainingSession { get; set; }
+        public virtual ICollection<Training_Session> Training_Session { get; set; }
     }
 }

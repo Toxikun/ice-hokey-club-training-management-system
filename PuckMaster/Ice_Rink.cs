@@ -12,23 +12,22 @@ namespace PuckMaster
     using System;
     using System.Collections.Generic;
     
-    public partial class IceRink
+    public partial class Ice_Rink
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public IceRink()
+        public Ice_Rink()
         {
-            this.TrainingSession = new HashSet<TrainingSession>();
+            this.Training_Session = new HashSet<Training_Session>();
         }
     
-        public int Id { get; set; }
-        public string FacilityName { get; set; }
-        public string RinkCode { get; set; }
-        public string Dimensions { get; set; }
+        public int Rink_ID { get; set; }
+        public string Arena_Name { get; set; }
+        public string Size_of_Rink { get; set; }
         public int Capacity { get; set; }
-        public decimal HourlyCost { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public decimal Cost_Per_Hour { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<TrainingSession> TrainingSession { get; set; }
+        public virtual ICollection<Training_Session> Training_Session { get; set; }
     }
 }

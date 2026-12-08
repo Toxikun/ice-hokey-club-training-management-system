@@ -11,9 +11,11 @@ namespace PuckMaster
     public partial class TrainingSessionForm : Form
     {
         // ═══════════════════════════════════════════════════════════
-        //  Alanlar
+        //  Alanlar (Bileşik PK: Rink_ID, Training_Date, Start_Time)
         // ═══════════════════════════════════════════════════════════
-        private int? _selectedSessionId = null;  // Düzenleme modundaki kayıt
+        private int? _selectedRinkId = null;
+        private DateTime? _selectedTrainingDate = null;
+        private TimeSpan? _selectedStartTime = null;
 
         // ── UI Kontrolleri ───────────────────────────────────────
         private DataGridView dgvSessions;
@@ -148,7 +150,7 @@ namespace PuckMaster
             cmbFocusArea = CreateComboBox(leftMargin + labelW, y, inputW);
             cmbFocusArea.Items.AddRange(new object[]
             {
-                "Skating", "Shooting", "Power Play", "Penalty Kill", "Scrimmage"
+                "Skating", "Shooting", "Power Play", "Penalty Kill", "Scrimmage", "Goalkeeping", "Conditioning"
             });
             cmbFocusArea.SelectedIndex = 0;
             pnlInput.Controls.Add(cmbFocusArea);
@@ -157,7 +159,6 @@ namespace PuckMaster
             // ── Butonlar ─────────────────────────────────────────
             int btnY = y;
             int btnW = 90;
-            int btnH = 36;
 
             btnAdd = CreateActionButton("➕ Ekle", leftMargin, btnY, btnW, Color.FromArgb(0, 180, 100));
             btnAdd.Click += BtnAdd_Click;
@@ -342,11 +343,11 @@ namespace PuckMaster
                 {
                     // ── Takımlar ─────────────────────────────────
                     var teams = db.Team
-                        .OrderBy(t => t.TeamName)
+                        .OrderBy(t => t.Team_Name)
                         .Select(t => new ComboItem
                         {
-                            Id = t.Id,
-                            DisplayText = t.TeamName + " (" + t.AgeCategory + ")"
+                            Id = t.Team_ID,
+                            DisplayText = t.Team_Name + " (" + t.Age_Group + ")"
                         })
                         .ToList();
 
@@ -357,11 +358,11 @@ namespace PuckMaster
                     // ── Antrenörler (Coach → Person join) ────────
                     var coaches = db.Coach
                         .Include(c => c.Person)
-                        .OrderBy(c => c.Person.FullName)
+                        .OrderBy(c => c.Person.Full_Name)
                         .Select(c => new ComboItem
                         {
-                            Id = c.Id,
-                            DisplayText = c.Person.FullName + " [" + c.CertificationLevel + "]"
+                            Id = c.Person_ID,
+                            DisplayText = c.Person.Full_Name + " [" + c.Coaching_Level + "]"
                         })
                         .ToList();
 
@@ -370,12 +371,12 @@ namespace PuckMaster
                     cmbCoach.ValueMember = "Id";
 
                     // ── Buz Pistleri ─────────────────────────────
-                    var rinks = db.IceRink
-                        .OrderBy(r => r.FacilityName)
+                    var rinks = db.Ice_Rink
+                        .OrderBy(r => r.Arena_Name)
                         .Select(r => new ComboItem
                         {
-                            Id = r.Id,
-                            DisplayText = r.FacilityName + " [" + r.RinkCode + "]"
+                            Id = r.Rink_ID,
+                            DisplayText = r.Arena_Name + " (" + r.Size_of_Rink + ")"
                         })
                         .ToList();
 
@@ -400,11 +401,11 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    var query = db.TrainingSession
+                    var query = db.Training_Session
                         .Include(ts => ts.Team)
                         .Include(ts => ts.Coach)
                         .Include(ts => ts.Coach.Person)
-                        .Include(ts => ts.IceRink)
+                        .Include(ts => ts.Ice_Rink)
                         .AsQueryable();
 
                     // Arama filtresi
@@ -412,35 +413,35 @@ namespace PuckMaster
                     {
                         string term = searchTerm.ToLower();
                         query = query.Where(ts =>
-                            ts.SessionTitle.ToLower().Contains(term) ||
-                            ts.Team.TeamName.ToLower().Contains(term) ||
-                            ts.Coach.Person.FullName.ToLower().Contains(term) ||
-                            ts.IceRink.FacilityName.ToLower().Contains(term) ||
-                            ts.FocusArea.ToLower().Contains(term));
+                            ts.Training_Title.ToLower().Contains(term) ||
+                            ts.Team.Team_Name.ToLower().Contains(term) ||
+                            ts.Coach.Person.Full_Name.ToLower().Contains(term) ||
+                            ts.Ice_Rink.Arena_Name.ToLower().Contains(term) ||
+                            ts.Training_Type.ToLower().Contains(term));
                     }
 
                     var sessions = query
-                        .OrderByDescending(ts => ts.SessionDate)
-                        .ThenBy(ts => ts.StartTime)
+                        .OrderByDescending(ts => ts.Training_Date)
+                        .ThenBy(ts => ts.Start_Time)
                         .Select(ts => new
                         {
-                            ts.Id,
-                            Takım       = ts.Team.TeamName,
-                            Antrenör    = ts.Coach.Person.FullName,
-                            Pist        = ts.IceRink.FacilityName,
-                            Başlık      = ts.SessionTitle,
-                            Tarih       = ts.SessionDate,
-                            Başlangıç   = ts.StartTime,
-                            Bitiş       = ts.EndTime,
-                            OdakAlanı   = ts.FocusArea
+                            ts.Rink_ID,
+                            Takım       = ts.Team.Team_Name,
+                            Antrenör    = ts.Coach.Person.Full_Name,
+                            Pist        = ts.Ice_Rink.Arena_Name,
+                            Başlık      = ts.Training_Title,
+                            Tarih       = ts.Training_Date,
+                            Başlangıç   = ts.Start_Time,
+                            Bitiş       = ts.End_Time,
+                            OdakAlanı   = ts.Training_Type
                         })
                         .ToList();
 
                     dgvSessions.DataSource = sessions;
 
-                    // Id sütununu gizle
-                    if (dgvSessions.Columns.Contains("Id"))
-                        dgvSessions.Columns["Id"].Visible = false;
+                    // Bileşik anahtarın gizli Rink_ID sütununu gizle
+                    if (dgvSessions.Columns.Contains("Rink_ID"))
+                        dgvSessions.Columns["Rink_ID"].Visible = false;
 
                     lblStatus.Text = $"Toplam {sessions.Count} antrenman kaydı listelendi.";
                 }
@@ -460,25 +461,33 @@ namespace PuckMaster
             if (e.RowIndex < 0) return;
 
             var row = dgvSessions.Rows[e.RowIndex];
-            _selectedSessionId = Convert.ToInt32(row.Cells["Id"].Value);
+            _selectedRinkId = Convert.ToInt32(row.Cells["Rink_ID"].Value);
+            _selectedTrainingDate = Convert.ToDateTime(row.Cells["Tarih"].Value).Date;
+            _selectedStartTime = (TimeSpan)row.Cells["Başlangıç"].Value;
 
             try
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSession.Find(_selectedSessionId);
+                    var session = db.Training_Session.Find(
+                        _selectedRinkId.Value,
+                        _selectedTrainingDate.Value,
+                        _selectedStartTime.Value);
                     if (session == null) return;
 
-                    cmbTeam.SelectedValue  = session.TeamId;
-                    cmbCoach.SelectedValue = session.CoachId;
-                    cmbRink.SelectedValue  = session.RinkId;
-                    txtTitle.Text          = session.SessionTitle;
-                    dtpDate.Value          = session.SessionDate;
-                    dtpStartTime.Value     = DateTime.Today.Add(session.StartTime);
-                    dtpEndTime.Value       = DateTime.Today.Add(session.EndTime);
-                    cmbFocusArea.SelectedItem = session.FocusArea;
+                    cmbTeam.SelectedValue  = session.Team_ID;
+                    cmbCoach.SelectedValue = session.Coach_ID;
+                    cmbRink.SelectedValue  = session.Rink_ID;
+                    txtTitle.Text          = session.Training_Title;
+                    dtpDate.Value          = session.Training_Date;
+                    dtpStartTime.Value     = DateTime.Today.Add(session.Start_Time);
+                    dtpEndTime.Value       = DateTime.Today.Add(session.End_Time);
 
-                    lblStatus.Text = $"Kayıt #{_selectedSessionId} düzenleme modunda.";
+                    if (!cmbFocusArea.Items.Contains(session.Training_Type))
+                        cmbFocusArea.Items.Add(session.Training_Type);
+                    cmbFocusArea.SelectedItem = session.Training_Type;
+
+                    lblStatus.Text = $"Seçili kayıt: {session.Training_Date:dd.MM.yyyy} {session.Start_Time:hh\\:mm} düzenleme modunda.";
                 }
             }
             catch (Exception ex)
@@ -514,7 +523,10 @@ namespace PuckMaster
                 txtTitle.Focus();
                 return false;
             }
-            if (dtpEndTime.Value <= dtpStartTime.Value)
+
+            var start = new TimeSpan(dtpStartTime.Value.Hour, dtpStartTime.Value.Minute, 0);
+            var end = new TimeSpan(dtpEndTime.Value.Hour, dtpEndTime.Value.Minute, 0);
+            if (end <= start)
             {
                 MessageBox.Show("Bitiş saati, başlangıç saatinden sonra olmalıdır.",
                     "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -531,22 +543,31 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         //  Proposal İş Kuralları Kontrolü (Çakışma + Sağlık İzni)
         // ═══════════════════════════════════════════════════════════
-        private bool CheckBusinessRules(PuckMasterDBEntities1 db, int? excludeSessionId)
+        private bool CheckBusinessRules(
+            PuckMasterDBEntities1 db,
+            int? excludeRinkId,
+            DateTime? excludeDate,
+            TimeSpan? excludeStart)
         {
             int rinkId = (int)cmbRink.SelectedValue;
             int teamId = (int)cmbTeam.SelectedValue;
             DateTime sessionDate = dtpDate.Value.Date;
-            TimeSpan startTime = dtpStartTime.Value.TimeOfDay;
-            TimeSpan endTime = dtpEndTime.Value.TimeOfDay;
+            var startTime = new TimeSpan(dtpStartTime.Value.Hour, dtpStartTime.Value.Minute, 0);
+            var endTime = new TimeSpan(dtpEndTime.Value.Hour, dtpEndTime.Value.Minute, 0);
             string focusArea = cmbFocusArea.SelectedItem.ToString();
 
             // 1) Unique Time/Space Constraint: Aynı pistte çakışan antrenman kontrolü
-            bool hasOverlap = db.TrainingSession.Any(ts =>
-                ts.RinkId == rinkId &&
-                ts.SessionDate == sessionDate &&
-                (!excludeSessionId.HasValue || ts.Id != excludeSessionId.Value) &&
-                startTime < ts.EndTime &&
-                endTime > ts.StartTime);
+            bool hasExclusion = excludeRinkId.HasValue && excludeDate.HasValue && excludeStart.HasValue;
+            int exRink = excludeRinkId ?? 0;
+            DateTime exDate = excludeDate ?? DateTime.MinValue;
+            TimeSpan exStart = excludeStart ?? TimeSpan.Zero;
+
+            bool hasOverlap = db.Training_Session.Any(ts =>
+                ts.Rink_ID == rinkId &&
+                ts.Training_Date == sessionDate &&
+                (!hasExclusion || !(ts.Rink_ID == exRink && ts.Training_Date == exDate && ts.Start_Time == exStart)) &&
+                startTime < ts.End_Time &&
+                endTime > ts.Start_Time);
 
             if (hasOverlap)
             {
@@ -563,8 +584,8 @@ namespace PuckMaster
             {
                 var unclearedPlayers = db.Player
                     .Include(p => p.Person)
-                    .Where(p => p.TeamId == teamId && !p.MedicalClearance)
-                    .Select(p => p.Person.FullName)
+                    .Where(p => p.Team_ID == teamId && !p.Medical_Clearance)
+                    .Select(p => p.Person.Full_Name)
                     .ToList();
 
                 if (unclearedPlayers.Any())
@@ -596,22 +617,22 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    if (!CheckBusinessRules(db, null)) return;
+                    if (!CheckBusinessRules(db, null, null, null)) return;
 
-                    var session = new TrainingSession
+                    var session = new Training_Session
                     {
-                        TeamId       = (int)cmbTeam.SelectedValue,
-                        CoachId      = (int)cmbCoach.SelectedValue,
-                        RinkId       = (int)cmbRink.SelectedValue,
-                        SessionTitle = txtTitle.Text.Trim(),
-                        SessionDate  = dtpDate.Value.Date,
-                        StartTime    = dtpStartTime.Value.TimeOfDay,
-                        EndTime      = dtpEndTime.Value.TimeOfDay,
-                        FocusArea    = cmbFocusArea.SelectedItem.ToString(),
-                        LastModifiedDate = DateTime.Now
+                        Team_ID        = (int)cmbTeam.SelectedValue,
+                        Coach_ID       = (int)cmbCoach.SelectedValue,
+                        Rink_ID        = (int)cmbRink.SelectedValue,
+                        Training_Title = txtTitle.Text.Trim(),
+                        Training_Date  = dtpDate.Value.Date,
+                        Start_Time     = new TimeSpan(dtpStartTime.Value.Hour, dtpStartTime.Value.Minute, 0),
+                        End_Time       = new TimeSpan(dtpEndTime.Value.Hour, dtpEndTime.Value.Minute, 0),
+                        Training_Type  = cmbFocusArea.SelectedItem.ToString(),
+                        Last_Modified  = DateTime.Now
                     };
 
-                    db.TrainingSession.Add(session);
+                    db.Training_Session.Add(session);
                     db.SaveChanges();
 
                     MessageBox.Show("Antrenman başarıyla eklendi! ✅",
@@ -633,7 +654,7 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         private void BtnUpdate_Click(object sender, EventArgs e)
         {
-            if (_selectedSessionId == null)
+            if (!_selectedRinkId.HasValue || !_selectedTrainingDate.HasValue || !_selectedStartTime.HasValue)
             {
                 MessageBox.Show("Lütfen güncellenecek bir kayıt seçin.",
                     "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -645,7 +666,10 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSession.Find(_selectedSessionId.Value);
+                    var session = db.Training_Session.Find(
+                        _selectedRinkId.Value,
+                        _selectedTrainingDate.Value,
+                        _selectedStartTime.Value);
                     if (session == null)
                     {
                         MessageBox.Show("Kayıt bulunamadı!", "Hata",
@@ -653,17 +677,44 @@ namespace PuckMaster
                         return;
                     }
 
-                    if (!CheckBusinessRules(db, _selectedSessionId.Value)) return;
+                    if (!CheckBusinessRules(db, _selectedRinkId, _selectedTrainingDate, _selectedStartTime))
+                        return;
 
-                    session.TeamId       = (int)cmbTeam.SelectedValue;
-                    session.CoachId      = (int)cmbCoach.SelectedValue;
-                    session.RinkId       = (int)cmbRink.SelectedValue;
-                    session.SessionTitle = txtTitle.Text.Trim();
-                    session.SessionDate  = dtpDate.Value.Date;
-                    session.StartTime    = dtpStartTime.Value.TimeOfDay;
-                    session.EndTime      = dtpEndTime.Value.TimeOfDay;
-                    session.FocusArea    = cmbFocusArea.SelectedItem.ToString();
-                    // LastModifiedDate trigger tarafından otomatik güncellenir
+                    int newRinkId = (int)cmbRink.SelectedValue;
+                    DateTime newDate = dtpDate.Value.Date;
+                    var newStart = new TimeSpan(dtpStartTime.Value.Hour, dtpStartTime.Value.Minute, 0);
+                    var newEnd = new TimeSpan(dtpEndTime.Value.Hour, dtpEndTime.Value.Minute, 0);
+
+                    bool keyChanged = newRinkId != _selectedRinkId.Value
+                                   || newDate != _selectedTrainingDate.Value
+                                   || newStart != _selectedStartTime.Value;
+
+                    if (keyChanged)
+                    {
+                        // Bileşik PK alanları değiştiyse EF6'da silip yeniden eklemek gerekir
+                        db.Training_Session.Remove(session);
+                        db.Training_Session.Add(new Training_Session
+                        {
+                            Rink_ID        = newRinkId,
+                            Training_Date  = newDate,
+                            Start_Time     = newStart,
+                            Training_Title = txtTitle.Text.Trim(),
+                            End_Time       = newEnd,
+                            Training_Type  = cmbFocusArea.SelectedItem.ToString(),
+                            Team_ID        = (int)cmbTeam.SelectedValue,
+                            Coach_ID       = (int)cmbCoach.SelectedValue,
+                            Last_Modified  = DateTime.Now
+                        });
+                    }
+                    else
+                    {
+                        session.Team_ID        = (int)cmbTeam.SelectedValue;
+                        session.Coach_ID       = (int)cmbCoach.SelectedValue;
+                        session.Training_Title = txtTitle.Text.Trim();
+                        session.End_Time       = newEnd;
+                        session.Training_Type  = cmbFocusArea.SelectedItem.ToString();
+                        // Last_Modified trigger tarafından otomatik güncellenir
+                    }
 
                     db.SaveChanges();
 
@@ -686,7 +737,7 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         private void BtnDelete_Click(object sender, EventArgs e)
         {
-            if (_selectedSessionId == null)
+            if (!_selectedRinkId.HasValue || !_selectedTrainingDate.HasValue || !_selectedStartTime.HasValue)
             {
                 MessageBox.Show("Lütfen silinecek bir kayıt seçin.",
                     "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -706,7 +757,10 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
-                    var session = db.TrainingSession.Find(_selectedSessionId.Value);
+                    var session = db.Training_Session.Find(
+                        _selectedRinkId.Value,
+                        _selectedTrainingDate.Value,
+                        _selectedStartTime.Value);
                     if (session == null)
                     {
                         MessageBox.Show("Kayıt bulunamadı!", "Hata",
@@ -714,9 +768,7 @@ namespace PuckMaster
                         return;
                     }
 
-                    if (!CheckBusinessRules(db, _selectedSessionId.Value)) return;
-
-                    db.TrainingSession.Remove(session);
+                    db.Training_Session.Remove(session);
                     db.SaveChanges();
 
                     MessageBox.Show("Antrenman kaydı silindi. 🗑️",
@@ -738,7 +790,9 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         private void ClearForm()
         {
-            _selectedSessionId = null;
+            _selectedRinkId = null;
+            _selectedTrainingDate = null;
+            _selectedStartTime = null;
             txtTitle.Clear();
             dtpDate.Value = DateTime.Today;
             dtpStartTime.Value = DateTime.Today.AddHours(9);

@@ -12,21 +12,20 @@ namespace PuckMaster
     using System;
     using System.Collections.Generic;
     
-    public partial class TrainingSession
+    public partial class Training_Session
     {
-        public int Id { get; set; }
-        public int TeamId { get; set; }
-        public int CoachId { get; set; }
-        public int RinkId { get; set; }
-        public string SessionTitle { get; set; }
-        public System.DateTime SessionDate { get; set; }
-        public System.TimeSpan StartTime { get; set; }
-        public System.TimeSpan EndTime { get; set; }
-        public string FocusArea { get; set; }
-        public System.DateTime LastModifiedDate { get; set; }
+        public int Rink_ID { get; set; }
+        public System.DateTime Training_Date { get; set; }
+        public System.TimeSpan Start_Time { get; set; }
+        public string Training_Title { get; set; }
+        public System.TimeSpan End_Time { get; set; }
+        public string Training_Type { get; set; }
+        public int Team_ID { get; set; }
+        public int Coach_ID { get; set; }
+        public System.DateTime Last_Modified { get; set; }
     
         public virtual Coach Coach { get; set; }
-        public virtual IceRink IceRink { get; set; }
+        public virtual Ice_Rink Ice_Rink { get; set; }
         public virtual Team Team { get; set; }
     }
 }

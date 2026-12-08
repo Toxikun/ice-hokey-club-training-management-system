@@ -71,7 +71,7 @@
     <Compile Include="Forms\TrainingSessionForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="IceRink.cs">
+    <Compile Include="Ice_Rink.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
     <Compile Include="Model1.Context.cs">
@@ -100,7 +100,13 @@
     <Compile Include="Team.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
-    <Compile Include="TrainingSession.cs">
+    <Compile Include="Training_Session.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vw_ActivePlayerRoster.cs">
+      <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="vw_TrainingScheduleDetails.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
   </ItemGroup>

@@ -172,7 +172,6 @@ namespace PuckMaster
         // ═══════════════════════════════════════════════════════════
         //  Helper: Sidebar butonu oluştur
         // ═══════════════════════════════════════════════════════════
-        private int _btnIndex = 0;
         private Button CreateSidebarButton(string text, int order)
         {
             var btn = new Button
@@ -272,10 +271,10 @@ namespace PuckMaster
                 {
                     // ── İstatistik Kartlarını Güncelle ───────────
                     int totalPlayers = db.Player.Count();
-                    int monthTrainings = db.TrainingSession
-                        .Count(ts => ts.SessionDate.Month == DateTime.Now.Month
-                                  && ts.SessionDate.Year == DateTime.Now.Year);
-                    int activeRinks = db.IceRink.Count();
+                    int monthTrainings = db.Training_Session
+                        .Count(ts => ts.Training_Date.Month == DateTime.Now.Month
+                                  && ts.Training_Date.Year == DateTime.Now.Year);
+                    int activeRinks = db.Ice_Rink.Count();
 
                     lblStats1.Text = $"Toplam Sporcu\n{totalPlayers}";
                     lblStats2.Text = $"Bu Ay Antrenman\n{monthTrainings}";
@@ -285,8 +284,8 @@ namespace PuckMaster
                     // GRAFİK 1: Pistlerin Doluluk Dağılımı
                     // LINQ GroupBy → Pist başına antrenman sayısı
                     // ─────────────────────────────────────────────
-                    var rinkOccupancy = db.TrainingSession
-                        .GroupBy(ts => ts.IceRink.FacilityName)
+                    var rinkOccupancy = db.Training_Session
+                        .GroupBy(ts => ts.Ice_Rink.Arena_Name)
                         .Select(g => new
                         {
                             RinkName = g.Key,
@@ -329,10 +328,10 @@ namespace PuckMaster
 
                     // ─────────────────────────────────────────────
                     // GRAFİK 2: Yaş Kategorisine Göre Sporcu Sayısı
-                    // LINQ GroupBy → Player → Team.AgeCategory
+                    // LINQ GroupBy → Player → Team.Age_Group
                     // ─────────────────────────────────────────────
                     var playersByCategory = db.Player
-                        .GroupBy(p => p.Team.AgeCategory)
+                        .GroupBy(p => p.Team.Age_Group)
                         .Select(g => new
                         {
                             Category = g.Key,
