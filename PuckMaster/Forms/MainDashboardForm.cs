@@ -39,6 +39,7 @@ namespace PuckMaster
         private Button btnTeams;
         private Button btnRinks;
         private Button btnEquipment;
+        private Button btnPresetReports;
         private Button btnManageAccount;
         private Button btnLogout;
         private Button btnRefresh;
@@ -78,6 +79,7 @@ namespace PuckMaster
             modulesMenu.DropDownItems.Add("Teams", null, (s, e) => OpenTeamsRinksTab(0));
             modulesMenu.DropDownItems.Add("Ice Rinks", null, (s, e) => OpenTeamsRinksTab(1));
             modulesMenu.DropDownItems.Add("Equipment Inventory", null, (s, e) => OpenModule<ManageEquipmentForm>());
+            modulesMenu.DropDownItems.Add("Preset Reports", null, (s, e) => OpenModule<PresetQueriesSqlForm>());
 
             var accountMenu = new ToolStripMenuItem("Account");
             accountMenu.DropDownItems.Add("Manage Account", null, (s, e) => OpenManageAccount());
@@ -124,6 +126,7 @@ namespace PuckMaster
             };
 
             // Sidebar navigation buttons
+            btnPresetReports    = CreateSidebarButton("Preset Reports",      6);
             btnEquipment        = CreateSidebarButton("Equipment Inventory", 5);
             btnRinks            = CreateSidebarButton("Ice Rinks",           4);
             btnTeams            = CreateSidebarButton("Teams",               3);
@@ -137,22 +140,23 @@ namespace PuckMaster
             btnTeams.Click            += (s, e) => OpenTeamsRinksTab(0);
             btnRinks.Click            += (s, e) => OpenTeamsRinksTab(1);
             btnEquipment.Click        += (s, e) => OpenModule<ManageEquipmentForm>();
+            btnPresetReports.Click    += (s, e) => OpenModule<PresetQueriesSqlForm>();
 
             // Bottom account actions
-            btnLogout = CreateSidebarButton("Logout", 7);
+            btnLogout = CreateSidebarButton("Logout", 8);
             btnLogout.Dock = DockStyle.Bottom;
             btnLogout.BackColor = Color.FromArgb(165, 45, 55);
             btnLogout.FlatAppearance.MouseOverBackColor = Color.FromArgb(200, 55, 65);
             btnLogout.Click += (s, e) => PerformLogout();
 
-            btnManageAccount = CreateSidebarButton("Manage Account", 6);
+            btnManageAccount = CreateSidebarButton("Manage Account", 7);
             btnManageAccount.Dock = DockStyle.Bottom;
             btnManageAccount.BackColor = Color.FromArgb(45, 55, 90);
             btnManageAccount.Click += (s, e) => OpenManageAccount();
 
             pnlSidebar.Controls.AddRange(new Control[]
             {
-                btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions,
+                btnPresetReports, btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions,
                 lblUserInfo, lblTitle, btnManageAccount, btnLogout
             });
             this.Controls.Add(pnlSidebar);

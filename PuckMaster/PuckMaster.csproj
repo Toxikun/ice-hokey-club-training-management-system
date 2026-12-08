@@ -89,6 +89,9 @@
     <Compile Include="Forms\ManageTeamsRinksForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\PresetQueriesSqlForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\TrainingSessionForm.cs">
       <SubType>Form</SubType>
     </Compile>

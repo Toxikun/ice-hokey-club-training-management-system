@@ -151,12 +151,14 @@ namespace PuckMaster
                 Color.FromArgb(180, 120, 255),
                 (s, e) => OpenModule<ManageEquipmentForm>()), 0, 1);
 
-            tblModules.Controls.Add(CreateModuleCard(
+            tblModules.Controls.Add(CreateDualActionModuleCard(
                 "Preset Queries & SQL Console",
-                "Run preset club reports (Medical Clearance, Weekly Rink Cost) via SQL Views/LINQ or execute admin SQL commands.",
-                "Phase 3",
-                Color.FromArgb(255, 110, 110),
-                (s, e) => ShowComingSoon("Preset Queries & SQL Console", "Phase 3")), 1, 1);
+                "Run preset club reports (Medical Clearance, Rink Cost, Roster Views) or execute admin SQL commands.",
+                "Preset Reports",
+                (s, e) => OpenPresetQueriesTab(0),
+                "SQL Console",
+                (s, e) => OpenPresetQueriesTab(1),
+                Color.FromArgb(255, 110, 110)), 1, 1);
 
             tblModules.Controls.Add(CreateModuleCard(
                 "Manage Account",
@@ -243,6 +245,97 @@ namespace PuckMaster
             return card;
         }
 
+        private Panel CreateDualActionModuleCard(
+            string title,
+            string description,
+            string leftBtnText,
+            EventHandler onLeftClick,
+            string rightBtnText,
+            EventHandler onRightClick,
+            Color accent)
+        {
+            var card = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(12),
+                BackColor = Color.FromArgb(25, 25, 45),
+                Padding = new Padding(18)
+            };
+            card.Paint += (s, e) =>
+            {
+                using (var pen = new Pen(accent, 2))
+                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
+            };
+
+            var lblCardTitle = new Label
+            {
+                Text = title,
+                Dock = DockStyle.Top,
+                Height = 52,
+                ForeColor = accent,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            var lblCardDesc = new Label
+            {
+                Text = description,
+                Dock = DockStyle.Fill,
+                ForeColor = Color.FromArgb(200, 205, 225),
+                Font = new Font("Segoe UI", 9.5F),
+                Padding = new Padding(0, 6, 0, 10)
+            };
+
+            var pnlButtons = new TableLayoutPanel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 38,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = Color.Transparent
+            };
+            pnlButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            pnlButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+
+            var btnLeft = new Button
+            {
+                Text = leftBtnText,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 0, 4, 0),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(40, 44, 75),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnLeft.FlatAppearance.BorderSize = 0;
+            btnLeft.FlatAppearance.MouseOverBackColor = Color.FromArgb(55, 62, 105);
+            btnLeft.Click += onLeftClick;
+
+            var btnRight = new Button
+            {
+                Text = rightBtnText,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(4, 0, 0, 0),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(75, 45, 55),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnRight.FlatAppearance.BorderSize = 0;
+            btnRight.FlatAppearance.MouseOverBackColor = Color.FromArgb(105, 60, 75);
+            btnRight.Click += onRightClick;
+
+            pnlButtons.Controls.Add(btnLeft, 0, 0);
+            pnlButtons.Controls.Add(btnRight, 1, 0);
+
+            card.Controls.Add(lblCardDesc);
+            card.Controls.Add(lblCardTitle);
+            card.Controls.Add(pnlButtons);
+            return card;
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -321,13 +414,21 @@ namespace PuckMaster
             form.Show();
         }
 
-        private void ShowComingSoon(string moduleName, string phase)
+        private void OpenPresetQueriesTab(int tabIndex)
         {
-            MessageBox.Show(
-                $"{moduleName} will be implemented in {phase}.",
-                "Upcoming Module",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            foreach (Form f in Application.OpenForms)
+            {
+                if (f is PresetQueriesSqlForm existing)
+                {
+                    existing.SelectTab(tabIndex);
+                    existing.BringToFront();
+                    existing.WindowState = FormWindowState.Normal;
+                    return;
+                }
+            }
+
+            var form = new PresetQueriesSqlForm(tabIndex);
+            form.Show();
         }
 
         private void BtnLogout_Click(object sender, EventArgs e)
