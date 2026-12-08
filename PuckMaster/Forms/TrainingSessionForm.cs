@@ -15,6 +15,7 @@ namespace PuckMaster
         private DateTime? _selectedTrainingDate = null;
         private TimeSpan? _selectedStartTime = null;
 
+        private Panel pnlGrid;
         private DataGridView dgvSessions;
         private ComboBox cmbTeam;
         private ComboBox cmbCoach;
@@ -161,7 +162,7 @@ namespace PuckMaster
             pnlInput.Controls.Add(btnClear);
 
             // Right Panel: DataGridView
-            var pnlGrid = new Panel
+            pnlGrid = new Panel
             {
                 Location = new Point(445, 10),
                 Size = new Size(650, 680),
@@ -236,15 +237,19 @@ namespace PuckMaster
             };
             this.Controls.Add(lblStatus);
 
-            this.Resize += (s, e) =>
-            {
-                pnlGrid.Width = Math.Max(300, this.ClientSize.Width - 460);
-                pnlGrid.Height = Math.Max(250, this.ClientSize.Height - 50);
-                dgvSessions.Width = pnlGrid.Width - 20;
-                dgvSessions.Height = pnlGrid.Height - 55;
-            };
+            this.Resize += (s, e) => UpdateGridLayout();
 
             this.ResumeLayout(false);
+        }
+
+        private void UpdateGridLayout()
+        {
+            if (pnlGrid == null || dgvSessions == null) return;
+
+            pnlGrid.Width = Math.Max(300, this.ClientSize.Width - 460);
+            pnlGrid.Height = Math.Max(250, this.ClientSize.Height - 50);
+            dgvSessions.Width = pnlGrid.Width - 20;
+            dgvSessions.Height = pnlGrid.Height - 55;
         }
 
         private Label CreateLabel(string text, int x, int y)
@@ -305,6 +310,7 @@ namespace PuckMaster
             base.OnLoad(e);
             LoadComboBoxes();
             LoadSessions();
+            UpdateGridLayout();
         }
 
         private void LoadComboBoxes()

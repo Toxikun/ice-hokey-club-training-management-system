@@ -28,11 +28,14 @@ namespace PuckMaster
         private MenuStrip menuStrip;
         private Panel pnlSidebar;
         private Panel pnlContent;
+        private Panel pnlDashboardView;
+        private Form _activeEmbeddedForm = null;
         private Label lblTitle;
         private Label lblUserInfo;
         private Chart chartRinkOccupancy;
         private Chart chartPlayersByCategory;
         private Chart chartMedicalStatus;
+        private Button btnDashboard;
         private Button btnTrainingSessions;
         private Button btnPlayers;
         private Button btnCoaches;
@@ -40,6 +43,7 @@ namespace PuckMaster
         private Button btnRinks;
         private Button btnEquipment;
         private Button btnPresetReports;
+        private Button[] _navButtons;
         private Button btnManageAccount;
         private Button btnLogout;
         private Button btnRefresh;
@@ -73,13 +77,15 @@ namespace PuckMaster
             fileMenu.DropDownItems.Add("Exit", null, (s, e) => Application.Exit());
 
             var modulesMenu = new ToolStripMenuItem("Modules");
-            modulesMenu.DropDownItems.Add("Training Sessions", null, (s, e) => OpenModule<TrainingSessionForm>());
+            modulesMenu.DropDownItems.Add("Dashboard", null, (s, e) => ShowDashboardView());
+            modulesMenu.DropDownItems.Add(new ToolStripSeparator());
+            modulesMenu.DropDownItems.Add("Training Sessions", null, (s, e) => ShowEmbeddedForm(new TrainingSessionForm(), btnTrainingSessions));
             modulesMenu.DropDownItems.Add("Players & Medical Clearance", null, (s, e) => OpenPersonnelTab(1));
             modulesMenu.DropDownItems.Add("Coaches", null, (s, e) => OpenPersonnelTab(2));
             modulesMenu.DropDownItems.Add("Teams", null, (s, e) => OpenTeamsRinksTab(0));
             modulesMenu.DropDownItems.Add("Ice Rinks", null, (s, e) => OpenTeamsRinksTab(1));
-            modulesMenu.DropDownItems.Add("Equipment Inventory", null, (s, e) => OpenModule<ManageEquipmentForm>());
-            modulesMenu.DropDownItems.Add("Preset Reports", null, (s, e) => OpenModule<PresetQueriesSqlForm>());
+            modulesMenu.DropDownItems.Add("Equipment Inventory", null, (s, e) => ShowEmbeddedForm(new ManageEquipmentForm(), btnEquipment));
+            modulesMenu.DropDownItems.Add("Preset Reports", null, (s, e) => ShowEmbeddedForm(new PresetQueriesSqlForm(), btnPresetReports));
 
             var accountMenu = new ToolStripMenuItem("Account");
             accountMenu.DropDownItems.Add("Manage Account", null, (s, e) => OpenManageAccount());
@@ -125,42 +131,57 @@ namespace PuckMaster
             };
 
             // Sidebar navigation buttons
-            btnPresetReports    = CreateSidebarButton("Preset Reports",      6);
-            btnEquipment        = CreateSidebarButton("Equipment Inventory", 5);
-            btnRinks            = CreateSidebarButton("Ice Rinks",           4);
-            btnTeams            = CreateSidebarButton("Teams",               3);
-            btnCoaches          = CreateSidebarButton("Coaches",             2);
-            btnPlayers          = CreateSidebarButton("Players",             1);
-            btnTrainingSessions = CreateSidebarButton("Training Sessions",   0);
+            btnPresetReports    = CreateSidebarButton("Preset Reports",      7);
+            btnEquipment        = CreateSidebarButton("Equipment Inventory", 6);
+            btnRinks            = CreateSidebarButton("Ice Rinks",           5);
+            btnTeams            = CreateSidebarButton("Teams",               4);
+            btnCoaches          = CreateSidebarButton("Coaches",             3);
+            btnPlayers          = CreateSidebarButton("Players",             2);
+            btnTrainingSessions = CreateSidebarButton("Training Sessions",   1);
+            btnDashboard        = CreateSidebarButton("Dashboard",           0);
 
-            btnTrainingSessions.Click += (s, e) => OpenModule<TrainingSessionForm>();
+            _navButtons = new[]
+            {
+                btnDashboard, btnTrainingSessions, btnPlayers, btnCoaches,
+                btnTeams, btnRinks, btnEquipment, btnPresetReports
+            };
+
+            btnDashboard.Click        += (s, e) => ShowDashboardView();
+            btnTrainingSessions.Click += (s, e) => ShowEmbeddedForm(new TrainingSessionForm(), btnTrainingSessions);
             btnPlayers.Click          += (s, e) => OpenPersonnelTab(1);
             btnCoaches.Click          += (s, e) => OpenPersonnelTab(2);
             btnTeams.Click            += (s, e) => OpenTeamsRinksTab(0);
             btnRinks.Click            += (s, e) => OpenTeamsRinksTab(1);
-            btnEquipment.Click        += (s, e) => OpenModule<ManageEquipmentForm>();
-            btnPresetReports.Click    += (s, e) => OpenModule<PresetQueriesSqlForm>();
+            btnEquipment.Click        += (s, e) => ShowEmbeddedForm(new ManageEquipmentForm(), btnEquipment);
+            btnPresetReports.Click    += (s, e) => ShowEmbeddedForm(new PresetQueriesSqlForm(), btnPresetReports);
 
             // Bottom account actions
-            btnLogout = CreateSidebarButton("Logout", 8);
+            btnLogout = CreateSidebarButton("Logout", 9);
             btnLogout.Dock = DockStyle.Bottom;
             btnLogout.BackColor = Color.FromArgb(165, 45, 55);
             btnLogout.FlatAppearance.MouseOverBackColor = Color.FromArgb(200, 55, 65);
             btnLogout.Click += (s, e) => PerformLogout();
 
-            btnManageAccount = CreateSidebarButton("Manage Account", 7);
+            btnManageAccount = CreateSidebarButton("Manage Account", 8);
             btnManageAccount.Dock = DockStyle.Bottom;
             btnManageAccount.BackColor = Color.FromArgb(45, 55, 90);
             btnManageAccount.Click += (s, e) => OpenManageAccount();
 
             pnlSidebar.Controls.AddRange(new Control[]
             {
-                btnPresetReports, btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions,
+                btnPresetReports, btnEquipment, btnRinks, btnTeams, btnCoaches, btnPlayers, btnTrainingSessions, btnDashboard,
                 lblUserInfo, lblTitle, btnManageAccount, btnLogout
             });
 
-            // Content Panel
+            // Content Host Panel + Embedded Dashboard View
             pnlContent = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(18, 18, 30),
+                Padding = Padding.Empty
+            };
+
+            pnlDashboardView = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(18, 18, 30),
@@ -386,15 +407,18 @@ namespace PuckMaster
             tblMainArea.Controls.Add(pnlCharts, 0, 0);
             tblMainArea.Controls.Add(pnlRoster, 0, 1);
 
-            // Reverse dock order inside pnlContent: Fill -> Top (btnRefresh) -> Top (pnlStatsRow)
-            pnlContent.Controls.Add(tblMainArea);
-            pnlContent.Controls.Add(btnRefresh);
-            pnlContent.Controls.Add(pnlStatsRow);
+            // Reverse dock order inside pnlDashboardView: Fill -> Top (btnRefresh) -> Top (pnlStatsRow)
+            pnlDashboardView.Controls.Add(tblMainArea);
+            pnlDashboardView.Controls.Add(btnRefresh);
+            pnlDashboardView.Controls.Add(pnlStatsRow);
+            pnlContent.Controls.Add(pnlDashboardView);
 
             // Reverse dock order on Form: Fill (pnlContent) -> Left (pnlSidebar) -> Top (menuStrip)
             this.Controls.Add(pnlContent);
             this.Controls.Add(pnlSidebar);
             this.Controls.Add(menuStrip);
+
+            HighlightNavButton(btnDashboard);
 
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -702,8 +726,60 @@ namespace PuckMaster
                 lblUserInfo.Text = $"{SessionManager.CurrentFullName} ({SessionManager.CurrentRole})";
         }
 
+        private void HighlightNavButton(Button activeBtn)
+        {
+            if (_navButtons == null) return;
+
+            foreach (var btn in _navButtons)
+            {
+                bool isActive = btn == activeBtn;
+                btn.BackColor = isActive ? Color.FromArgb(0, 120, 200) : Color.FromArgb(35, 35, 60);
+                btn.FlatAppearance.MouseOverBackColor = isActive ? Color.FromArgb(0, 140, 230) : Color.FromArgb(50, 50, 80);
+                btn.Font = new Font("Segoe UI", 10F, isActive ? FontStyle.Bold : FontStyle.Regular);
+            }
+        }
+
+        private void CloseEmbeddedForm()
+        {
+            if (_activeEmbeddedForm != null)
+            {
+                pnlContent.Controls.Remove(_activeEmbeddedForm);
+                _activeEmbeddedForm.Close();
+                _activeEmbeddedForm.Dispose();
+                _activeEmbeddedForm = null;
+            }
+        }
+
+        private void ShowDashboardView()
+        {
+            CloseEmbeddedForm();
+            pnlDashboardView.Visible = true;
+            pnlDashboardView.BringToFront();
+            HighlightNavButton(btnDashboard);
+            LoadDashboardData();
+        }
+
+        private void ShowEmbeddedForm(Form childForm, Button activeButton)
+        {
+            CloseEmbeddedForm();
+            pnlDashboardView.Visible = false;
+
+            childForm.TopLevel = false;
+            childForm.FormBorderStyle = FormBorderStyle.None;
+            childForm.MinimumSize = Size.Empty;
+            childForm.Dock = DockStyle.Fill;
+
+            pnlContent.Controls.Add(childForm);
+            childForm.BringToFront();
+            childForm.Show();
+
+            _activeEmbeddedForm = childForm;
+            HighlightNavButton(activeButton);
+        }
+
         private void PerformLogout()
         {
+            CloseEmbeddedForm();
             SessionManager.Logout();
 
             var toClose = new List<Form>();
@@ -723,58 +799,38 @@ namespace PuckMaster
 
         private void OpenPersonnelTab(int tabIndex)
         {
-            foreach (Form f in Application.OpenForms)
+            Button targetBtn = tabIndex == 2 ? btnCoaches : btnPlayers;
+            if (_activeEmbeddedForm is ManagePersonnelForm existing)
             {
-                if (f is ManagePersonnelForm existing)
-                {
-                    existing.SelectTab(tabIndex);
-                    existing.BringToFront();
-                    existing.WindowState = FormWindowState.Normal;
-                    return;
-                }
+                existing.SelectTab(tabIndex);
+                HighlightNavButton(targetBtn);
+                return;
             }
 
-            var form = new ManagePersonnelForm(tabIndex);
-            form.Show();
+            ShowEmbeddedForm(new ManagePersonnelForm(tabIndex), targetBtn);
         }
 
         private void OpenTeamsRinksTab(int tabIndex)
         {
-            foreach (Form f in Application.OpenForms)
+            Button targetBtn = tabIndex == 1 ? btnRinks : btnTeams;
+            if (_activeEmbeddedForm is ManageTeamsRinksForm existing)
             {
-                if (f is ManageTeamsRinksForm existing)
-                {
-                    existing.SelectTab(tabIndex);
-                    existing.BringToFront();
-                    existing.WindowState = FormWindowState.Normal;
-                    return;
-                }
+                existing.SelectTab(tabIndex);
+                HighlightNavButton(targetBtn);
+                return;
             }
 
-            var form = new ManageTeamsRinksForm(tabIndex);
-            form.Show();
-        }
-
-        private void OpenModule<T>() where T : Form, new()
-        {
-            foreach (Form f in Application.OpenForms)
-            {
-                if (f is T)
-                {
-                    f.BringToFront();
-                    f.WindowState = FormWindowState.Normal;
-                    return;
-                }
-            }
-
-            var form = new T();
-            form.Show();
+            ShowEmbeddedForm(new ManageTeamsRinksForm(tabIndex), targetBtn);
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
-                components.Dispose();
+            if (disposing)
+            {
+                CloseEmbeddedForm();
+                if (components != null)
+                    components.Dispose();
+            }
             base.Dispose(disposing);
         }
     }
