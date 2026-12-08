@@ -12,6 +12,7 @@ namespace PuckMaster
     public partial class MainDashboardForm : Form
     {
         private readonly bool _openedFromAdmin;
+        private bool _isInitializingFilters = false;
 
         public MainDashboardForm() : this(false)
         {
@@ -31,6 +32,7 @@ namespace PuckMaster
         private Label lblUserInfo;
         private Chart chartRinkOccupancy;
         private Chart chartPlayersByCategory;
+        private Chart chartMedicalStatus;
         private Button btnTrainingSessions;
         private Button btnPlayers;
         private Button btnCoaches;
@@ -43,19 +45,26 @@ namespace PuckMaster
         private Label lblStats1;
         private Label lblStats2;
         private Label lblStats3;
+        private Label lblStats4;
+
+        // Quick Roster Search & Division Filter controls
+        private TextBox txtRosterSearch;
+        private ComboBox cmbAgeGroupFilter;
+        private ComboBox cmbDivisionFilter;
+        private Label lblRosterCount;
+        private DataGridView dgvRoster;
 
         private void InitializeComponent()
         {
             this.SuspendLayout();
 
-            // Form Settings
             this.Text = "PuckMaster - Ice Hockey Club Dashboard";
-            this.Size = new Size(1280, 800);
+            this.Size = new Size(1360, 860);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(18, 18, 30);
             this.ForeColor = Color.White;
             this.Font = new Font("Segoe UI", 10F);
-            this.MinimumSize = new Size(1100, 700);
+            this.MinimumSize = new Size(1120, 740);
 
             // MenuStrip
             menuStrip = new MenuStrip { BackColor = Color.FromArgb(30, 30, 50), ForeColor = Color.White };
@@ -64,13 +73,18 @@ namespace PuckMaster
 
             var modulesMenu = new ToolStripMenuItem("Modules");
             modulesMenu.DropDownItems.Add("Training Sessions", null, (s, e) => OpenModule<TrainingSessionForm>());
+            modulesMenu.DropDownItems.Add("Players & Medical Clearance", null, (s, e) => OpenPersonnelTab(1));
+            modulesMenu.DropDownItems.Add("Coaches", null, (s, e) => OpenPersonnelTab(2));
+            modulesMenu.DropDownItems.Add("Teams", null, (s, e) => OpenTeamsRinksTab(0));
+            modulesMenu.DropDownItems.Add("Ice Rinks", null, (s, e) => OpenTeamsRinksTab(1));
+            modulesMenu.DropDownItems.Add("Equipment Inventory", null, (s, e) => OpenModule<ManageEquipmentForm>());
 
             var accountMenu = new ToolStripMenuItem("Account");
             accountMenu.DropDownItems.Add("Manage Account", null, (s, e) => OpenManageAccount());
             accountMenu.DropDownItems.Add("Logout", null, (s, e) => PerformLogout());
 
             var aboutMenu = new ToolStripMenuItem("About");
-            aboutMenu.DropDownItems.Add("PuckMaster v1.0 - CMPE232 Term Project", null, null);
+            aboutMenu.DropDownItems.Add("PuckMaster v2.0 - CMPE232 Term Project", null, null);
 
             menuStrip.Items.AddRange(new ToolStripItem[] { fileMenu, modulesMenu, accountMenu, aboutMenu });
             this.MainMenuStrip = menuStrip;
@@ -118,11 +132,11 @@ namespace PuckMaster
             btnTrainingSessions = CreateSidebarButton("Training Sessions",   0);
 
             btnTrainingSessions.Click += (s, e) => OpenModule<TrainingSessionForm>();
-            btnPlayers.Click          += (s, e) => ShowUpcomingModule("Players Management");
-            btnCoaches.Click          += (s, e) => ShowUpcomingModule("Coaches Management");
-            btnTeams.Click            += (s, e) => ShowUpcomingModule("Teams Management");
-            btnRinks.Click            += (s, e) => ShowUpcomingModule("Ice Rinks Management");
-            btnEquipment.Click        += (s, e) => ShowUpcomingModule("Equipment Inventory");
+            btnPlayers.Click          += (s, e) => OpenPersonnelTab(1);
+            btnCoaches.Click          += (s, e) => OpenPersonnelTab(2);
+            btnTeams.Click            += (s, e) => OpenTeamsRinksTab(0);
+            btnRinks.Click            += (s, e) => OpenTeamsRinksTab(1);
+            btnEquipment.Click        += (s, e) => OpenModule<ManageEquipmentForm>();
 
             // Bottom account actions
             btnLogout = CreateSidebarButton("Logout", 7);
@@ -148,7 +162,7 @@ namespace PuckMaster
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(18, 18, 30),
-                Padding = new Padding(20, 34, 20, 20)
+                Padding = new Padding(18, 34, 18, 16)
             };
             this.Controls.Add(pnlContent);
 
@@ -156,7 +170,7 @@ namespace PuckMaster
             var pnlStatsRow = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 90,
+                Height = 86,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = false,
                 BackColor = Color.Transparent,
@@ -164,10 +178,11 @@ namespace PuckMaster
             };
 
             lblStats1 = CreateStatCard("Total Players", "0", Color.FromArgb(0, 200, 255));
-            lblStats2 = CreateStatCard("Monthly Sessions", "0", Color.FromArgb(0, 220, 120));
+            lblStats2 = CreateStatCard("Scheduled Sessions", "0", Color.FromArgb(0, 220, 120));
             lblStats3 = CreateStatCard("Active Ice Rinks", "0", Color.FromArgb(255, 180, 0));
+            lblStats4 = CreateStatCard("Cleared Players", "0 / 0", Color.FromArgb(130, 230, 160));
 
-            pnlStatsRow.Controls.AddRange(new Control[] { lblStats1, lblStats2, lblStats3 });
+            pnlStatsRow.Controls.AddRange(new Control[] { lblStats1, lblStats2, lblStats3, lblStats4 });
             pnlContent.Controls.Add(pnlStatsRow);
 
             // Refresh Button
@@ -175,42 +190,196 @@ namespace PuckMaster
             {
                 Text = "Refresh Data",
                 Dock = DockStyle.Top,
-                Height = 36,
+                Height = 34,
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Color.FromArgb(0, 120, 200),
                 ForeColor = Color.White,
                 Cursor = Cursors.Hand,
-                Margin = new Padding(0, 5, 0, 10)
+                Margin = new Padding(0, 4, 0, 8)
             };
             btnRefresh.FlatAppearance.BorderSize = 0;
             btnRefresh.Click += (s, e) => LoadDashboardData();
             pnlContent.Controls.Add(btnRefresh);
 
-            // Chart 1: Rink Occupancy Distribution (Pie)
-            chartRinkOccupancy = CreateChart("Rink Occupancy Distribution (Sessions)");
+            // Main Dashboard Body: Top = 3 Charts (54%), Bottom = Quick Roster Search & Filter (46%)
+            var tblMainArea = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Size = new Size(1050, 620),
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+            tblMainArea.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tblMainArea.RowStyles.Add(new RowStyle(SizeType.Percent, 54F));
+            tblMainArea.RowStyles.Add(new RowStyle(SizeType.Percent, 46F));
+
+            // Row 0: 3 Charts
+            chartRinkOccupancy = CreateChart("Rink Occupancy (Sessions)");
             chartRinkOccupancy.Dock = DockStyle.Fill;
 
-            // Chart 2: Players by Age Group (Bar)
             chartPlayersByCategory = CreateChart("Players by Age Group");
             chartPlayersByCategory.Dock = DockStyle.Fill;
+
+            chartMedicalStatus = CreateChart("Medical Clearance Status");
+            chartMedicalStatus.Dock = DockStyle.Fill;
 
             var pnlCharts = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                Size = new Size(1000, 500),
-                ColumnCount = 2,
+                Size = new Size(1050, 320),
+                ColumnCount = 3,
                 RowCount = 1,
-                Padding = new Padding(0, 10, 0, 0),
-                BackColor = Color.Transparent
+                BackColor = Color.Transparent,
+                Margin = new Padding(0, 0, 0, 10)
             };
-            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
-            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
+            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+            pnlCharts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
             pnlCharts.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             pnlCharts.Controls.Add(chartRinkOccupancy, 0, 0);
             pnlCharts.Controls.Add(chartPlayersByCategory, 1, 0);
-            pnlContent.Controls.Add(pnlCharts);
-            pnlCharts.BringToFront();
+            pnlCharts.Controls.Add(chartMedicalStatus, 2, 0);
+
+            // Row 1: Quick Roster Search & Division Filter
+            var pnlRoster = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(25, 25, 45),
+                Padding = new Padding(12)
+            };
+
+            var pnlRosterHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 42,
+                BackColor = Color.Transparent
+            };
+
+            pnlRosterHeader.Controls.Add(new Label
+            {
+                Text = "Quick Roster Search:",
+                Location = new Point(2, 9),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 200, 255)
+            });
+
+            txtRosterSearch = new TextBox
+            {
+                Location = new Point(155, 7),
+                Width = 210,
+                BackColor = Color.FromArgb(40, 40, 65),
+                ForeColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            txtRosterSearch.TextChanged += (s, e) =>
+            {
+                if (!_isInitializingFilters) LoadQuickRoster();
+            };
+            pnlRosterHeader.Controls.Add(txtRosterSearch);
+
+            pnlRosterHeader.Controls.Add(new Label
+            {
+                Text = "Age Group:",
+                Location = new Point(382, 9),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(190, 195, 220)
+            });
+
+            cmbAgeGroupFilter = new ComboBox
+            {
+                Location = new Point(462, 7),
+                Width = 115,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(40, 40, 65),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            cmbAgeGroupFilter.Items.AddRange(new object[] { "All", "U14", "U16", "U18", "Senior" });
+            cmbAgeGroupFilter.SelectedIndex = 0;
+            cmbAgeGroupFilter.SelectedIndexChanged += (s, e) =>
+            {
+                if (!_isInitializingFilters) LoadQuickRoster();
+            };
+            pnlRosterHeader.Controls.Add(cmbAgeGroupFilter);
+
+            pnlRosterHeader.Controls.Add(new Label
+            {
+                Text = "Division:",
+                Location = new Point(594, 9),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(190, 195, 220)
+            });
+
+            cmbDivisionFilter = new ComboBox
+            {
+                Location = new Point(660, 7),
+                Width = 145,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = Color.FromArgb(40, 40, 65),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            cmbDivisionFilter.Items.Add("All");
+            cmbDivisionFilter.SelectedIndex = 0;
+            cmbDivisionFilter.SelectedIndexChanged += (s, e) =>
+            {
+                if (!_isInitializingFilters) LoadQuickRoster();
+            };
+            pnlRosterHeader.Controls.Add(cmbDivisionFilter);
+
+            lblRosterCount = new Label
+            {
+                Text = "0 players",
+                Location = new Point(822, 9),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(0, 220, 150),
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold)
+            };
+            pnlRosterHeader.Controls.Add(lblRosterCount);
+
+            dgvRoster = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                BackgroundColor = Color.FromArgb(20, 20, 38),
+                ForeColor = Color.White,
+                GridColor = Color.FromArgb(50, 50, 70),
+                BorderStyle = BorderStyle.None,
+                EnableHeadersVisualStyles = false,
+                ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+                {
+                    BackColor = Color.FromArgb(35, 35, 60),
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    SelectionBackColor = Color.FromArgb(50, 50, 80)
+                },
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    BackColor = Color.FromArgb(25, 25, 45),
+                    ForeColor = Color.White,
+                    SelectionBackColor = Color.FromArgb(0, 120, 200),
+                    SelectionForeColor = Color.White
+                },
+                RowHeadersVisible = false,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                ReadOnly = true,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                MultiSelect = false
+            };
+
+            pnlRoster.Controls.Add(dgvRoster);
+            pnlRoster.Controls.Add(pnlRosterHeader);
+            dgvRoster.BringToFront();
+
+            tblMainArea.Controls.Add(pnlCharts, 0, 0);
+            tblMainArea.Controls.Add(pnlRoster, 0, 1);
+            pnlContent.Controls.Add(tblMainArea);
+            tblMainArea.BringToFront();
 
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -243,12 +412,12 @@ namespace PuckMaster
             var lbl = new Label
             {
                 Text = $"{title}\n{value}",
-                Size = new Size(200, 70),
+                Size = new Size(205, 68),
                 BackColor = Color.FromArgb(30, 30, 55),
                 ForeColor = accentColor,
-                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 11.5F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Margin = new Padding(0, 0, 15, 0),
+                Margin = new Padding(0, 0, 14, 0),
                 Padding = new Padding(5)
             };
             lbl.Paint += (s, e) =>
@@ -264,7 +433,8 @@ namespace PuckMaster
             var chart = new Chart
             {
                 BackColor = Color.FromArgb(25, 25, 45),
-                ForeColor = Color.White
+                ForeColor = Color.White,
+                Margin = new Padding(4)
             };
 
             var area = new ChartArea("MainArea")
@@ -282,7 +452,7 @@ namespace PuckMaster
             var titleObj = new Title(title)
             {
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold)
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold)
             };
             chart.Titles.Add(titleObj);
 
@@ -302,16 +472,17 @@ namespace PuckMaster
                 using (var db = new PuckMasterDBEntities1())
                 {
                     int totalPlayers = db.Player.Count();
-                    int monthTrainings = db.Training_Session
-                        .Count(ts => ts.Training_Date.Month == DateTime.Now.Month
-                                  && ts.Training_Date.Year == DateTime.Now.Year);
+                    int scheduledSessions = db.Training_Session.Count();
                     int activeRinks = db.Ice_Rink.Count();
+                    int clearedPlayers = db.Player.Count(p => p.Medical_Clearance);
+                    int pendingPlayers = totalPlayers - clearedPlayers;
 
                     lblStats1.Text = $"Total Players\n{totalPlayers}";
-                    lblStats2.Text = $"Monthly Sessions\n{monthTrainings}";
+                    lblStats2.Text = $"Scheduled Sessions\n{scheduledSessions}";
                     lblStats3.Text = $"Active Ice Rinks\n{activeRinks}";
+                    lblStats4.Text = $"Cleared Players\n{clearedPlayers} / {totalPlayers}";
 
-                    // Chart 1: Rink Occupancy Distribution
+                    // Chart 1: Rink Occupancy Distribution (Pie)
                     var rinkOccupancy = db.Training_Session
                         .GroupBy(ts => ts.Ice_Rink.Arena_Name)
                         .Select(g => new
@@ -328,7 +499,7 @@ namespace PuckMaster
                         ChartType = SeriesChartType.Pie,
                         IsValueShownAsLabel = true,
                         LabelForeColor = Color.White,
-                        Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                        Font = new Font("Segoe UI", 8.5F, FontStyle.Bold)
                     };
 
                     Color[] pieColors = {
@@ -344,17 +515,21 @@ namespace PuckMaster
                     {
                         var pt = seriesRink.Points.Add(item.SessionCount);
                         pt.LegendText = item.RinkName;
-                        pt.Label = $"{item.RinkName}\n({item.SessionCount})";
+                        pt.Label = $"{item.SessionCount}";
                         pt.Color = pieColors[colorIdx % pieColors.Length];
                         colorIdx++;
                     }
 
                     chartRinkOccupancy.Series.Add(seriesRink);
                     chartRinkOccupancy.Legends.Clear();
-                    var legendRink = new Legend { ForeColor = Color.White, BackColor = Color.Transparent };
-                    chartRinkOccupancy.Legends.Add(legendRink);
+                    chartRinkOccupancy.Legends.Add(new Legend
+                    {
+                        Docking = Docking.Bottom,
+                        ForeColor = Color.White,
+                        BackColor = Color.Transparent
+                    });
 
-                    // Chart 2: Players by Age Group
+                    // Chart 2: Players by Age Group (Column)
                     var playersByCategory = db.Player
                         .GroupBy(p => p.Team.Age_Group)
                         .Select(g => new
@@ -376,21 +551,128 @@ namespace PuckMaster
                     };
 
                     foreach (var item in playersByCategory)
-                    {
                         seriesPlayers.Points.AddXY(item.Category, item.Count);
-                    }
 
                     chartPlayersByCategory.Series.Add(seriesPlayers);
+
+                    // Chart 3: Medical Clearance Status (Doughnut)
+                    chartMedicalStatus.Series.Clear();
+                    var seriesMedical = new Series("Medical")
+                    {
+                        ChartType = SeriesChartType.Doughnut,
+                        IsValueShownAsLabel = true,
+                        LabelForeColor = Color.White,
+                        Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                    };
+
+                    var ptCleared = seriesMedical.Points.Add(clearedPlayers);
+                    ptCleared.LegendText = "Cleared";
+                    ptCleared.Label = $"Cleared ({clearedPlayers})";
+                    ptCleared.Color = Color.FromArgb(0, 200, 120);
+
+                    var ptPending = seriesMedical.Points.Add(pendingPlayers);
+                    ptPending.LegendText = "Pending Clearance";
+                    ptPending.Label = $"Pending ({pendingPlayers})";
+                    ptPending.Color = Color.FromArgb(235, 80, 80);
+
+                    chartMedicalStatus.Series.Add(seriesMedical);
+                    chartMedicalStatus.Legends.Clear();
+                    chartMedicalStatus.Legends.Add(new Legend
+                    {
+                        Docking = Docking.Bottom,
+                        ForeColor = Color.White,
+                        BackColor = Color.Transparent
+                    });
+
+                    // Refresh Division Filter dropdown safely
+                    _isInitializingFilters = true;
+                    try
+                    {
+                        string currentDiv = cmbDivisionFilter.SelectedItem?.ToString() ?? "All";
+                        var divisions = db.Team
+                            .Select(t => t.Division)
+                            .Distinct()
+                            .OrderBy(d => d)
+                            .ToList();
+
+                        cmbDivisionFilter.Items.Clear();
+                        cmbDivisionFilter.Items.Add("All");
+                        foreach (var div in divisions)
+                            cmbDivisionFilter.Items.Add(div);
+
+                        int idx = cmbDivisionFilter.Items.IndexOf(currentDiv);
+                        cmbDivisionFilter.SelectedIndex = idx >= 0 ? idx : 0;
+                    }
+                    finally
+                    {
+                        _isInitializingFilters = false;
+                    }
                 }
+
+                LoadQuickRoster();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Database connection error:\n\n{ex.Message}\n\n" +
+                    $"Database connection error:\n\n{DbErrorHelper.FormatException(ex)}\n\n" +
                     "Please check your connection string in App.config.",
                     "Connection Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+            }
+        }
+
+        private void LoadQuickRoster()
+        {
+            try
+            {
+                using (var db = new PuckMasterDBEntities1())
+                {
+                    var query = db.vw_ActivePlayerRoster.AsQueryable();
+
+                    string search = txtRosterSearch.Text.Trim().ToLower();
+                    if (!string.IsNullOrEmpty(search))
+                    {
+                        query = query.Where(r =>
+                            r.Full_Name.ToLower().Contains(search) ||
+                            r.Team_Name.ToLower().Contains(search) ||
+                            r.Position.ToLower().Contains(search) ||
+                            r.Licence_Number.ToLower().Contains(search));
+                    }
+
+                    string ageGroup = cmbAgeGroupFilter.SelectedItem?.ToString() ?? "All";
+                    if (ageGroup != "All")
+                        query = query.Where(r => r.Age_Group == ageGroup);
+
+                    string division = cmbDivisionFilter.SelectedItem?.ToString() ?? "All";
+                    if (division != "All")
+                        query = query.Where(r => r.Division == division);
+
+                    var roster = query
+                        .OrderBy(r => r.Team_Name)
+                        .ThenBy(r => r.Jersey_Number)
+                        .Select(r => new
+                        {
+                            Name = r.Full_Name,
+                            r.Age,
+                            Team = r.Team_Name,
+                            Age_Group = r.Age_Group,
+                            r.Division,
+                            Jersey = r.Jersey_Number,
+                            r.Position,
+                            Hand = r.Stick_Hand,
+                            Licence = r.Licence_Number,
+                            Medical_Cleared = r.Medical_Clearance
+                        })
+                        .ToList();
+
+                    dgvRoster.DataSource = roster;
+                    lblRosterCount.Text = $"{roster.Count} player(s) shown";
+                }
+            }
+            catch (Exception ex)
+            {
+                lblRosterCount.Text = "Filter error: " + DbErrorHelper.FormatException(ex);
             }
         }
 
@@ -423,13 +705,38 @@ namespace PuckMaster
             this.Close();
         }
 
-        private void ShowUpcomingModule(string moduleName)
+        private void OpenPersonnelTab(int tabIndex)
         {
-            MessageBox.Show(
-                $"{moduleName} will be available in Phase 2.",
-                "Upcoming Module",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            foreach (Form f in Application.OpenForms)
+            {
+                if (f is ManagePersonnelForm existing)
+                {
+                    existing.SelectTab(tabIndex);
+                    existing.BringToFront();
+                    existing.WindowState = FormWindowState.Normal;
+                    return;
+                }
+            }
+
+            var form = new ManagePersonnelForm(tabIndex);
+            form.Show();
+        }
+
+        private void OpenTeamsRinksTab(int tabIndex)
+        {
+            foreach (Form f in Application.OpenForms)
+            {
+                if (f is ManageTeamsRinksForm existing)
+                {
+                    existing.SelectTab(tabIndex);
+                    existing.BringToFront();
+                    existing.WindowState = FormWindowState.Normal;
+                    return;
+                }
+            }
+
+            var form = new ManageTeamsRinksForm(tabIndex);
+            form.Show();
         }
 
         private void OpenModule<T>() where T : Form, new()

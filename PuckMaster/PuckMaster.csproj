@@ -80,6 +80,15 @@
     <Compile Include="Forms\ManageAccountForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\ManageEquipmentForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ManagePersonnelForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ManageTeamsRinksForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\TrainingSessionForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -109,6 +118,7 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Security\DbErrorHelper.cs" />
     <Compile Include="Security\SecurityHelper.cs" />
     <Compile Include="Security\SessionManager.cs" />
     <Compile Include="Team.cs">

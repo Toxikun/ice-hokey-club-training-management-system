@@ -133,23 +133,23 @@ namespace PuckMaster
             tblModules.Controls.Add(CreateModuleCard(
                 "Manage Personnel (Players & Coaches)",
                 "Register Person records, assign disjoint Player or Coach roles, update medical clearance flags, and filter rosters.",
-                "Phase 2",
+                "Open Module",
                 Color.FromArgb(0, 220, 140),
-                (s, e) => ShowComingSoon("Personnel Management (Players & Coaches)", "Phase 2")), 1, 0);
+                (s, e) => OpenModule<ManagePersonnelForm>()), 1, 0);
 
             tblModules.Controls.Add(CreateModuleCard(
                 "Manage Teams & Ice Rinks",
                 "Full CRUD for club squads (Age Group, Division) and ice rinks (Capacity, Cost Per Hour) with cascade alerts.",
-                "Phase 2",
+                "Open Module",
                 Color.FromArgb(255, 180, 0),
-                (s, e) => ShowComingSoon("Teams & Ice Rinks Management", "Phase 2")), 2, 0);
+                (s, e) => OpenModule<ManageTeamsRinksForm>()), 2, 0);
 
             tblModules.Controls.Add(CreateModuleCard(
                 "Manage Equipment Inventory",
                 "Track club gear by Serial Number and Condition, assign to players or return items to storage (NULL).",
-                "Phase 2",
+                "Open Module",
                 Color.FromArgb(180, 120, 255),
-                (s, e) => ShowComingSoon("Equipment Inventory Management", "Phase 2")), 0, 1);
+                (s, e) => OpenModule<ManageEquipmentForm>()), 0, 1);
 
             tblModules.Controls.Add(CreateModuleCard(
                 "Preset Queries & SQL Console",
@@ -246,6 +246,12 @@ namespace PuckMaster
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            LoadSummaryCounts();
+        }
+
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
             LoadSummaryCounts();
         }
 
