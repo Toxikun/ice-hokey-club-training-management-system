@@ -92,7 +92,15 @@ namespace PuckMaster
             accountMenu.DropDownItems.Add("Logout", null, (s, e) => PerformLogout());
 
             var aboutMenu = new ToolStripMenuItem("About");
-            aboutMenu.DropDownItems.Add("PuckMaster v2.0 - CMPE232 Term Project", null, null);
+            aboutMenu.DropDownItems.Add("PuckMaster v2.0 - CMPE232 Term Project", null, (s, e) =>
+                MessageBox.Show(
+                    "PuckMaster v2.0\n" +
+                    "Ice Hockey Club Training Management System\n\n" +
+                    "Course: CMPE 232 - Database Management Systems (Group 8)\n" +
+                    "Stack: C# .NET Framework 4.8 (WinForms), Entity Framework 6 (.edmx), MS SQL Server",
+                    "About PuckMaster",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information));
 
             menuStrip.Items.AddRange(new ToolStripItem[] { fileMenu, modulesMenu, accountMenu, aboutMenu });
             this.MainMenuStrip = menuStrip;
@@ -327,7 +335,7 @@ namespace PuckMaster
                 FlatStyle = FlatStyle.Flat,
                 Margin = new Padding(0, 3, 16, 4)
             };
-            cmbAgeGroupFilter.Items.AddRange(new object[] { "All", "U14", "U16", "U18", "Senior" });
+            cmbAgeGroupFilter.Items.AddRange(new object[] { "All", "U12", "U14", "U16", "U18", "Senior" });
             cmbAgeGroupFilter.SelectedIndex = 0;
             cmbAgeGroupFilter.SelectedIndexChanged += (s, e) =>
             {
@@ -624,10 +632,26 @@ namespace PuckMaster
                         BackColor = Color.Transparent
                     });
 
-                    // Refresh Division Filter dropdown safely
+                    // Refresh Age Group and Division Filter dropdowns safely
                     _isInitializingFilters = true;
                     try
                     {
+                        string currentAgeGroup = cmbAgeGroupFilter.SelectedItem?.ToString() ?? "All";
+                        var ageGroups = db.Team
+                            .Select(t => t.Age_Group)
+                            .Distinct()
+                            .ToList()
+                            .OrderBy(a => a.Equals("Senior", StringComparison.OrdinalIgnoreCase) ? "ZZZ" : a)
+                            .ToList();
+
+                        cmbAgeGroupFilter.Items.Clear();
+                        cmbAgeGroupFilter.Items.Add("All");
+                        foreach (var ag in ageGroups)
+                            cmbAgeGroupFilter.Items.Add(ag);
+
+                        int agIdx = cmbAgeGroupFilter.Items.IndexOf(currentAgeGroup);
+                        cmbAgeGroupFilter.SelectedIndex = agIdx >= 0 ? agIdx : 0;
+
                         string currentDiv = cmbDivisionFilter.SelectedItem?.ToString() ?? "All";
                         var divisions = db.Team
                             .Select(t => t.Division)
