@@ -12,7 +12,7 @@
         <EntityTypeShape EntityType="PuckMasterDBModel.Person" Width="1.5" PointX="0.75" PointY="5.125" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Player" Width="1.5" PointX="3" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.Team" Width="1.5" PointX="0.75" PointY="8.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="PuckMasterDBModel.Training_Session" Width="1.5" PointX="5.25" PointY="4.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="PuckMasterDBModel.Training_Session" Width="1.5" PointX="5.25" PointY="5.625" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.vw_ActivePlayerRoster" Width="1.875" PointX="7.75" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="PuckMasterDBModel.vw_TrainingScheduleDetails" Width="1.875" PointX="7.75" PointY="5.25" IsExpanded="true" />
         <AssociationConnector Association="PuckMasterDBModel.FK_AppUser_Person" ManuallyRouted="false" />

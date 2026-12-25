@@ -1006,9 +1006,9 @@ namespace PuckMaster
             }
 
             var confirm = MessageBox.Show(
-                "Are you sure you want to delete this player?\n\n" +
-                "• Their Person profile will also be removed.\n" +
-                "• Any equipment assigned to this player will be returned to storage (Player_ID = NULL).",
+                "Are you sure you want to delete this player and their Person profile?\n\n" +
+                "• If other dependent records reference this record, deletion will be blocked (ON DELETE NO ACTION).\n" +
+                "• Any assigned equipment will be returned to storage (Player_ID = NULL).",
                 "Confirm Delete Player",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
@@ -1019,10 +1019,12 @@ namespace PuckMaster
             {
                 using (var db = new PuckMasterDBEntities1())
                 {
+                    var player = db.Player.Find(_selectedPlayerId.Value);
                     var person = db.Person.Find(_selectedPlayerId.Value);
-                    if (person == null) return;
+                    if (player == null && person == null) return;
 
-                    db.Person.Remove(person);
+                    if (player != null) db.Player.Remove(player);
+                    if (person != null) db.Person.Remove(person);
                     db.SaveChanges();
 
                     MessageBox.Show("Player deleted. Assigned equipment has been returned to storage.",
@@ -1191,7 +1193,7 @@ namespace PuckMaster
                     if (sessionCount > 0)
                     {
                         MessageBox.Show(
-                            $"Cannot delete this coach because they are assigned to {sessionCount} training session(s).\n\n" +
+                            $"Deletion blocked (ON DELETE NO ACTION): Cannot delete this coach because they are assigned to {sessionCount} training session(s).\n\n" +
                             "Please reassign or delete those training sessions first.",
                             "Referential Integrity Guard",
                             MessageBoxButtons.OK,
@@ -1200,17 +1202,20 @@ namespace PuckMaster
                     }
 
                     var confirm = MessageBox.Show(
-                        "Are you sure you want to delete this coach and their Person record?",
+                        "Are you sure you want to delete this coach and their Person record?\n\n" +
+                        "If dependent records exist, deletion will be blocked (ON DELETE NO ACTION).",
                         "Confirm Delete Coach",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
 
                     if (confirm != DialogResult.Yes) return;
 
+                    var coach = db.Coach.Find(_selectedCoachId.Value);
                     var person = db.Person.Find(_selectedCoachId.Value);
-                    if (person == null) return;
+                    if (coach == null && person == null) return;
 
-                    db.Person.Remove(person);
+                    if (coach != null) db.Coach.Remove(coach);
+                    if (person != null) db.Person.Remove(person);
                     db.SaveChanges();
 
                     MessageBox.Show("Coach deleted successfully.",

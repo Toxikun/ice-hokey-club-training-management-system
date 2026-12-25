@@ -149,7 +149,7 @@ namespace PuckMaster
 
             pnlInput.Controls.Add(new Label
             {
-                Text = "Cascade Warning: Deleting a team automatically deletes its assigned players and scheduled training sessions (ON DELETE CASCADE).",
+                Text = "Referential Integrity (NO ACTION): A team cannot be deleted while it still has assigned players or scheduled training sessions.",
                 Location = new Point(18, y),
                 Size = new Size(352, 68),
                 BackColor = Color.FromArgb(45, 32, 42),
@@ -257,7 +257,7 @@ namespace PuckMaster
 
             pnlInput.Controls.Add(new Label
             {
-                Text = "Identifying Parent: Training_Session is a weak entity of Ice_Rink. Deleting a rink removes all training sessions hosted there (ON DELETE CASCADE).",
+                Text = "Referential Integrity (NO ACTION): An ice rink cannot be deleted while it still has scheduled training sessions.",
                 Location = new Point(18, y),
                 Size = new Size(352, 68),
                 BackColor = Color.FromArgb(45, 32, 42),
@@ -564,13 +564,22 @@ namespace PuckMaster
                     int playerCount = db.Player.Count(p => p.Team_ID == team.Team_ID);
                     int sessionCount = db.Training_Session.Count(ts => ts.Team_ID == team.Team_ID);
 
+                    if (playerCount > 0 || sessionCount > 0)
+                    {
+                        MessageBox.Show(
+                            $"Deletion blocked (ON DELETE NO ACTION): Team '{team.Team_Name}' still has " +
+                            $"{playerCount} player(s) and {sessionCount} training session(s).\n\n" +
+                            "Please reassign or remove all dependent records first.",
+                            "Referential Integrity Guard",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     var confirm = MessageBox.Show(
-                        $"CASCADE DELETE WARNING!\n\n" +
-                        $"Deleting team '{team.Team_Name}' will permanently delete:\n" +
-                        $"• {playerCount} player record(s) (and unassign their equipment)\n" +
-                        $"• {sessionCount} scheduled training session(s)\n\n" +
-                        "Do you want to proceed?",
-                        "Confirm Cascade Delete",
+                        $"Are you sure you want to delete team '{team.Team_Name}'?\n\n" +
+                        "If dependent records exist, deletion will be blocked (ON DELETE NO ACTION).",
+                        "Confirm Delete Team",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
 
@@ -579,7 +588,7 @@ namespace PuckMaster
                     db.Team.Remove(team);
                     db.SaveChanges();
 
-                    MessageBox.Show("Team and all cascaded dependent records deleted.",
+                    MessageBox.Show("Team deleted successfully.",
                         "Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ClearTeamForm();
                     LoadTeamsGrid();
@@ -769,11 +778,22 @@ namespace PuckMaster
 
                     int sessionCount = db.Training_Session.Count(ts => ts.Rink_ID == rink.Rink_ID);
 
+                    if (sessionCount > 0)
+                    {
+                        MessageBox.Show(
+                            $"Deletion blocked (ON DELETE NO ACTION): Ice rink '{rink.Arena_Name}' still has " +
+                            $"{sessionCount} scheduled training session(s).\n\n" +
+                            "Please remove or move those sessions first.",
+                            "Referential Integrity Guard",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     var confirm = MessageBox.Show(
-                        $"CASCADE DELETE WARNING!\n\n" +
-                        $"Deleting ice rink '{rink.Arena_Name}' will also delete {sessionCount} hosted training session(s).\n\n" +
-                        "Do you want to proceed?",
-                        "Confirm Cascade Delete",
+                        $"Are you sure you want to delete ice rink '{rink.Arena_Name}'?\n\n" +
+                        "If dependent records exist, deletion will be blocked (ON DELETE NO ACTION).",
+                        "Confirm Delete Ice Rink",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
 
@@ -782,7 +802,7 @@ namespace PuckMaster
                     db.Ice_Rink.Remove(rink);
                     db.SaveChanges();
 
-                    MessageBox.Show("Ice rink and hosted sessions deleted.",
+                    MessageBox.Show("Ice rink deleted successfully.",
                         "Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     ClearRinkForm();
                     LoadRinksGrid();

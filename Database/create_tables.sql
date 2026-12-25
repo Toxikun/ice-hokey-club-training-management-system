@@ -47,8 +47,8 @@ CREATE TABLE Player (
     Medical_Clearance BIT          NOT NULL DEFAULT 0,
     Team_ID           INT          NOT NULL,
     Last_Modified     DATETIME     NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT FK_Player_Person FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE CASCADE,
-    CONSTRAINT FK_Player_Team   FOREIGN KEY (Team_ID)   REFERENCES Team(Team_ID)     ON DELETE CASCADE
+    CONSTRAINT FK_Player_Person FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE NO ACTION,
+    CONSTRAINT FK_Player_Team   FOREIGN KEY (Team_ID)   REFERENCES Team(Team_ID)     ON DELETE NO ACTION
 );
 GO
 
@@ -59,7 +59,7 @@ CREATE TABLE Coach (
     Specialisation      NVARCHAR(100) NOT NULL,
     Contract_Start_Date DATE          NOT NULL,
     Last_Modified       DATETIME      NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT FK_Coach_Person FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE CASCADE
+    CONSTRAINT FK_Coach_Person FOREIGN KEY (Person_ID) REFERENCES Person(Person_ID) ON DELETE NO ACTION
 );
 GO
 
@@ -87,8 +87,8 @@ CREATE TABLE Training_Session (
     Last_Modified  DATETIME      NOT NULL DEFAULT GETDATE(),
     CONSTRAINT PK_Training_Session PRIMARY KEY (Rink_ID, Training_Date, Start_Time),
     CONSTRAINT CK_Session_Time     CHECK (End_Time > Start_Time),
-    CONSTRAINT FK_Session_Rink     FOREIGN KEY (Rink_ID)  REFERENCES Ice_Rink(Rink_ID) ON DELETE CASCADE,
-    CONSTRAINT FK_Session_Team     FOREIGN KEY (Team_ID)  REFERENCES Team(Team_ID)     ON DELETE CASCADE,
+    CONSTRAINT FK_Session_Rink     FOREIGN KEY (Rink_ID)  REFERENCES Ice_Rink(Rink_ID) ON DELETE NO ACTION,
+    CONSTRAINT FK_Session_Team     FOREIGN KEY (Team_ID)  REFERENCES Team(Team_ID)     ON DELETE NO ACTION,
     CONSTRAINT FK_Session_Coach    FOREIGN KEY (Coach_ID) REFERENCES Coach(Person_ID)
 );
 GO

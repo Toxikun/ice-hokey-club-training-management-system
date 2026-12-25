@@ -139,7 +139,7 @@ namespace PuckMaster
 
             tblModules.Controls.Add(CreateModuleCard(
                 "Manage Teams & Ice Rinks",
-                "Full CRUD for club squads (Age Group, Division) and ice rinks (Capacity, Cost Per Hour) with cascade alerts.",
+                "Full CRUD for club squads (Age Group, Division) and ice rinks (Capacity, Cost Per Hour) with referential integrity checks.",
                 "Open Module",
                 Color.FromArgb(255, 180, 0),
                 (s, e) => OpenModule<ManageTeamsRinksForm>()), 2, 0);

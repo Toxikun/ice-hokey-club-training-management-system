@@ -146,9 +146,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Coach_Person">
-          <End Role="Person" Type="Self.Person" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Person" Type="Self.Person" Multiplicity="1" />
           <End Role="Coach" Type="Self.Coach" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
@@ -172,9 +170,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Player_Person">
-          <End Role="Person" Type="Self.Person" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Person" Type="Self.Person" Multiplicity="1" />
           <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
@@ -186,9 +182,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Player_Team">
-          <End Role="Team" Type="Self.Team" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Team" Type="Self.Team" Multiplicity="1" />
           <End Role="Player" Type="Self.Player" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
@@ -212,9 +206,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Session_Rink">
-          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1" />
           <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Ice_Rink">
@@ -226,9 +218,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Session_Team">
-          <End Role="Team" Type="Self.Team" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Team" Type="Self.Team" Multiplicity="1" />
           <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
@@ -472,9 +462,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Coach_Person">
-          <End Role="Person" Type="Self.Person" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Person" Type="Self.Person" Multiplicity="1" />
           <End Role="Coach" Type="Self.Coach" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
@@ -510,9 +498,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Session_Rink">
-          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Ice_Rink" Type="Self.Ice_Rink" Multiplicity="1" />
           <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Ice_Rink">
@@ -524,9 +510,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Player_Person">
-          <End Role="Person" Type="Self.Person" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Person" Type="Self.Person" Multiplicity="1" />
           <End Role="Player" Type="Self.Player" Multiplicity="0..1" />
           <ReferentialConstraint>
             <Principal Role="Person">
@@ -538,9 +522,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Player_Team">
-          <End Role="Team" Type="Self.Team" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Team" Type="Self.Team" Multiplicity="1" />
           <End Role="Player" Type="Self.Player" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
@@ -552,9 +534,7 @@
           </ReferentialConstraint>
         </Association>
         <Association Name="FK_Session_Team">
-          <End Role="Team" Type="Self.Team" Multiplicity="1">
-            <OnDelete Action="Cascade" />
-          </End>
+          <End Role="Team" Type="Self.Team" Multiplicity="1" />
           <End Role="Training_Session" Type="Self.Training_Session" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="Team">
